@@ -1,0 +1,26 @@
+services:
+  redpoint-training:
+    container_name: redpoint-training
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3027}:3027"
+    environment:
+      - NODE_ENV=production
+      - PORT=3027
+      - HOSTNAME=0.0.0.0
+      - DATABASE_PATH=/app/data/auth.db
+    env_file:
+      - .env
+      - .env.local
+    volumes:
+      - ./data:/app/data
+      - ./gcp-key.json:/app/gcp-key.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3027/api/modules"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

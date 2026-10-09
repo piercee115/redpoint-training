@@ -1,0 +1,27 @@
+node_modules
+.next
+.git
+.gitignore
+*.tsbuildinfo
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.DS_Store
+coverage
+
+# Exclude host database from build image so runtime volume can mount it
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Exclude sensitive keys from build image (passed via environment/volumes at runtime)
+gcp-key.json
+gen-lang-*.json
+service-account*.json
+.env*.local
+!package.json
+!package-lock.json

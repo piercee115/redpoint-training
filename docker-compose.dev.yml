@@ -1,0 +1,20 @@
+services:
+  redpoint-dev:
+    container_name: redpoint-training-dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "${PORT:-3027}:3027"
+    environment:
+      - NODE_ENV=development
+      - PORT=3027
+      - HOSTNAME=0.0.0.0
+      - DATABASE_PATH=/app/data/auth.db
+    env_file:
+      - .env
+      - .env.local
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next

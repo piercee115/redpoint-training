@@ -3,24 +3,51 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 0.0.0.0 -p 3027",
+    "dev:3027": "next dev -H 0.0.0.0 -p 3027",
+    "dev:3005": "next dev -H 0.0.0.0 -p 3005",
+    "dev:8080": "next dev -H 0.0.0.0 -p 8080",
+    "dev:3028": "next dev -H 0.0.0.0 -p 3028",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start -H 0.0.0.0 -p 3027",
+    "start:3027": "next start -H 0.0.0.0 -p 3027",
+    "start:3005": "next start -H 0.0.0.0 -p 3005",
+    "lint": "eslint",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:dev": "docker compose -f docker-compose.dev.yml up"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.44",
+    "@ai-sdk/react": "^4.0.44",
+    "@tailwindcss/typography": "^0.5.20",
+    "ai": "^4.3.19",
+    "better-auth": "^1.6.26",
+    "better-sqlite3": "^12.11.1",
+    "clsx": "^2.1.1",
+    "google-auth-library": "^11.0.2",
+    "gray-matter": "^4.0.3",
+    "lucide-react": "^1.27.0",
     "next": "16.2.12",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@better-auth/cli": "^1.4.21",
     "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.12",
     "tailwindcss": "^4",
+    "tsx": "^4.23.11",
     "typescript": "^5"
   }
 }
