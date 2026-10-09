@@ -12,9 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY package.json package-lock.json ./
 RUN npm install
 
-ENV PORT=3027
+ENV PORT=3028
 ENV HOSTNAME="0.0.0.0"
 
-EXPOSE 3027
+EXPOSE 3028
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev:3028"]

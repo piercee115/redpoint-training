@@ -84,6 +84,10 @@ export const auth = betterAuth({
     const allowed = [
       "https://redpoint.bowieslab.xyz",
       "http://redpoint.bowieslab.xyz",
+      "https://dev.redpoint.bowieslab.xyz",
+      "http://dev.redpoint.bowieslab.xyz",
+      "https://redpoint-dev.bowieslab.xyz",
+      "http://redpoint-dev.bowieslab.xyz",
       "http://localhost:3000",
       "http://localhost:3005",
       "http://localhost:3027",

@@ -1,16 +1,17 @@
 services:
-  redpoint-dev:
-    container_name: redpoint-training-dev
+  redpoint-staging:
+    container_name: redpoint-training-staging
     build:
       context: .
       dockerfile: Dockerfile.dev
+    restart: unless-stopped
     ports:
-      - "${PORT:-3027}:3027"
+      - "${PORT:-3028}:3028"
     environment:
       - NODE_ENV=development
-      - PORT=3027
+      - PORT=3028
       - HOSTNAME=0.0.0.0
-      - DATABASE_PATH=/app/data/auth.db
+      - DATABASE_PATH=/app/data/staging-auth.db
     env_file:
       - .env
       - .env.local
@@ -18,3 +19,5 @@ services:
       - .:/app
       - /app/node_modules
       - /app/.next
+      - ./data:/app/data
+      - ./gcp-key.json:/app/gcp-key.json:ro
