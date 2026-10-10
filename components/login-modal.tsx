@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { signIn, signUp, signOut } from "@/lib/auth-client";
+import { signIn, signUp, signOut, forgetPassword } from "@/lib/auth-client";
 import {
   X,
   Lock,
@@ -13,18 +13,20 @@ import {
   ArrowRight,
   Loader2,
   ShieldCheck,
+  KeyRound,
+  ArrowLeft,
 } from "lucide-react";
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialMode?: "signin" | "signup";
+  initialMode?: "signin" | "signup" | "forgot";
   inviteToken?: string;
 }
 
 export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToken: propInviteToken }: LoginModalProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -32,6 +34,7 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [forgotSubmitted, setForgotSubmitted] = useState(false);
   const [inviteToken, setInviteToken] = useState<string | null>(propInviteToken || null);
   const [inviteInfo, setInviteInfo] = useState<{
     valid: boolean;
@@ -181,6 +184,37 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      setErrorMsg("Please enter your registered staff email address.");
+      return;
+    }
+
+    setIsLoading(true);
+    setErrorMsg(null);
+
+    try {
+      const result = await forgetPassword({
+        email: email.trim().toLowerCase(),
+        redirectTo: "/reset-password",
+      });
+
+      if (result.error) {
+        setErrorMsg(result.error.message || "Failed to process password reset request.");
+      } else {
+        setForgotSubmitted(true);
+        setSuccessMsg(
+          "If an account exists with this email, a 1-hour password reset link has been dispatched to your inbox."
+        );
+      }
+    } catch (err: unknown) {
+      setErrorMsg((err as Error).message || "An unexpected error occurred.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
@@ -206,49 +240,75 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-5">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-red-600 via-amber-600 to-amber-500 flex items-center justify-center shadow-lg shadow-red-950/60 mb-3 border border-white/10">
-            <span className="font-extrabold text-xl tracking-tighter text-white">RP</span>
+            {mode === "forgot" ? (
+              <KeyRound className="w-6 h-6 text-white" />
+            ) : (
+              <span className="font-extrabold text-xl tracking-tighter text-white">RP</span>
+            )}
           </div>
-          <h2 className="text-xl font-extrabold text-zinc-100 tracking-tight">Staff Portal</h2>
+          <h2 className="text-xl font-extrabold text-zinc-100 tracking-tight">
+            {mode === "forgot" ? "Reset Password" : "Staff Portal"}
+          </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
             {mode === "signin"
               ? "Sign in to access AI Assistant and personal training progress"
-              : inviteToken
-              ? "Complete your auto-approved staff registration"
-              : "Register your staff account for manager approval"}
+              : mode === "signup"
+              ? inviteToken
+                ? "Complete your auto-approved staff registration"
+                : "Register your staff account for manager approval"
+              : "Enter your registered email address to receive a 1-hour secure password reset link"}
           </p>
         </div>
 
         {/* Tab switcher */}
-        <div className="flex bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 mb-4">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("signin");
-              setErrorMsg(null);
-            }}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-              mode === "signin"
-                ? "bg-zinc-800 text-zinc-100 shadow"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("signup");
-              setErrorMsg(null);
-            }}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
-              mode === "signup"
-                ? "bg-zinc-800 text-zinc-100 shadow"
-                : "text-zinc-400 hover:text-zinc-200"
-            }`}
-          >
-            Register Staff
-          </button>
-        </div>
+        {mode !== "forgot" ? (
+          <div className="flex bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 mb-4">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signin");
+                setErrorMsg(null);
+              }}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                mode === "signin"
+                  ? "bg-zinc-800 text-zinc-100 shadow"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signup");
+                setErrorMsg(null);
+              }}
+              className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                mode === "signup"
+                  ? "bg-zinc-800 text-zinc-100 shadow"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              Register Staff
+            </button>
+          </div>
+        ) : (
+          <div className="mb-3.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signin");
+                setErrorMsg(null);
+                setSuccessMsg(null);
+                setForgotSubmitted(false);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Sign In</span>
+            </button>
+          </div>
+        )}
 
         {/* Invite Banner */}
         {mode === "signup" && inviteInfo?.valid && (
@@ -285,7 +345,16 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
         )}
 
         {/* Form */}
-        <form onSubmit={mode === "signin" ? handleSignIn : handleSignUp} className="space-y-3.5">
+        <form
+          onSubmit={
+            mode === "signin"
+              ? handleSignIn
+              : mode === "signup"
+              ? handleSignUp
+              : handleForgotPassword
+          }
+          className="space-y-3.5"
+        >
           {mode === "signup" && (
             <div>
               <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
@@ -316,43 +385,66 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
             />
           </div>
 
-          <div>
-            <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-3.5 py-2 bg-black border border-zinc-800 text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-600 pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
-              >
-                {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              </button>
+          {mode !== "forgot" && (
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-semibold text-zinc-300">
+                  Password
+                </label>
+                {mode === "signin" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("forgot");
+                      setErrorMsg(null);
+                      setSuccessMsg(null);
+                      setForgotSubmitted(false);
+                    }}
+                    className="text-[11px] text-red-400 hover:text-red-300 font-medium transition cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full px-3.5 py-2 bg-black border border-zinc-800 text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-600 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+              {mode === "signup" && (
+                <p className="text-[10px] text-zinc-500 mt-1">
+                  Min. 8 characters with at least 1 letter, 1 number, and 1 special character.
+                </p>
+              )}
             </div>
-            {mode === "signup" && (
-              <p className="text-[10px] text-zinc-500 mt-1">
-                Min. 8 characters with at least 1 letter, 1 number, and 1 special character.
-              </p>
-            )}
-          </div>
+          )}
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || (mode === "forgot" && forgotSubmitted)}
             className="w-full mt-2 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-lg shadow-red-950/50 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span>Processing...</span>
+              </>
+            ) : mode === "forgot" ? (
+              <>
+                <span>{forgotSubmitted ? "Reset Link Dispatched" : "Send Password Reset Link"}</span>
+                <KeyRound className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
