@@ -137,14 +137,20 @@ export const auth = betterAuth({
     resetPasswordTokenExpiresIn: 3600,
     revokeSessionsOnPasswordReset: true,
     sendResetPassword: async ({ user, url, token }, request) => {
+      const headerOrigin = request?.headers?.get?.("origin");
+      const host =
+        request?.headers?.get?.("x-forwarded-host") ||
+        request?.headers?.get?.("host");
+      const proto =
+        request?.headers?.get?.("x-forwarded-proto") ||
+        (host?.includes("localhost") || host?.includes("127.0.0.1") || host?.includes("127.0.0.1") ? "http" : "https");
+
       const origin =
-        request?.headers?.get?.("origin") ||
-        (request?.headers?.get?.("x-forwarded-host")
-          ? `${request?.headers?.get?.("x-forwarded-proto") || "https"}://${request?.headers?.get?.("x-forwarded-host")}`
-          : null) ||
+        headerOrigin ||
+        (host ? `${proto}://${host}` : null) ||
         process.env.NEXT_PUBLIC_APP_URL ||
         process.env.BETTER_AUTH_URL ||
-        "https://redpoint.bowieslab.xyz";
+        (process.env.PORT === "3028" ? "https://dev.redpoint.bowieslab.xyz" : "https://redpoint.bowieslab.xyz");
 
       const resetUrl = `${origin.replace(/\/$/, "")}/reset-password?token=${token}`;
 

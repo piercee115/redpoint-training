@@ -18,12 +18,18 @@ export interface EmailSendResult {
  * Defaults to 'Redpoint Training <training@redpointclimbing.com>' or 'onboarding@resend.dev' for sandbox.
  */
 function getFromAddress(): string {
-  return (
+  let from = (
     process.env.EMAIL_FROM ||
     process.env.RESEND_FROM ||
     process.env.FROM_EMAIL ||
     "Redpoint Training <onboarding@resend.dev>"
-  );
+  ).trim();
+
+  // Ensure trailing angle bracket if opening bracket exists
+  if (from.includes("<") && !from.includes(">")) {
+    from = `${from}>`;
+  }
+  return from;
 }
 
 /**
@@ -236,7 +242,7 @@ export async function sendPasswordResetEmail({
     const fromAddress = getFromAddress();
     const html = buildPasswordResetHtml({ name, resetUrl });
 
-    const res = await fetch("https://api.resend.com/emails", {
+    let res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -250,11 +256,46 @@ export async function sendPasswordResetEmail({
       }),
     });
 
-    const data = await res.json().catch(() => ({}));
+    let data = await res.json().catch(() => ({}));
+
+    // If custom domain is not verified (HTTP 403 or 422), fallback to onboarding@resend.dev
+    if (!res.ok && (res.status === 403 || res.status === 422) && !fromAddress.includes("onboarding@resend.dev")) {
+      console.warn(
+        `[Resend Notice] Custom domain in '${fromAddress}' was rejected (${data.message || ""}). Retrying with fallback 'Redpoint Training <onboarding@resend.dev>'...`
+      );
+      res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: "Redpoint Training <onboarding@resend.dev>",
+          to: cleanEmail,
+          subject: "Reset your Redpoint Training password",
+          html,
+        }),
+      });
+      data = await res.json().catch(() => ({}));
+    }
 
     if (!res.ok) {
       const errMsg = data.message || `Resend HTTP error ${res.status}`;
       console.error(`[Resend Error] Failed to send email to ${cleanEmail}:`, data);
+      console.warn(`[Reset Link Fallback] Active reset link for ${cleanEmail}: ${resetUrl}`);
+
+      try {
+        logAdminAction({
+          actorId: "system",
+          actorName: "System Auth",
+          actorEmail: "system@redpointclimbing.com",
+          actorRole: "system",
+          action: "password_reset_email_failed",
+          targetEmail: cleanEmail,
+          details: `Email dispatch failed (${errMsg}). Reset link: ${resetUrl}`,
+        });
+      } catch {}
+
       return {
         success: false,
         method: "failed",
@@ -269,6 +310,7 @@ export async function sendPasswordResetEmail({
     };
   } catch (err: unknown) {
     console.error(`[Email Exception] Error delivering email to ${cleanEmail}:`, err);
+    console.warn(`[Reset Link Fallback] Active reset link for ${cleanEmail}: ${resetUrl}`);
     return {
       success: false,
       method: "failed",
