@@ -257,6 +257,16 @@ export default function AdminDashboardPage() {
   const [createLoading, setCreateLoading] = useState(false);
   const [pendingRoleSelection, setPendingRoleSelection] = useState<Record<string, string>>({});
 
+  // Password Reset Modal State
+  const [userForPasswordReset, setUserForPasswordReset] = useState<UserRecord | null>(null);
+  const [resetModalMode, setResetModalMode] = useState<"link" | "email" | "temp">("link");
+  const [resetLinkGenerated, setResetLinkGenerated] = useState<string | null>(null);
+  const [resetLinkCopied, setResetLinkCopied] = useState(false);
+  const [tempPasswordInput, setTempPasswordInput] = useState("");
+  const [tempPasswordCopied, setTempPasswordCopied] = useState(false);
+  const [resetActionLoading, setResetActionLoading] = useState(false);
+  const [resetActionMsg, setResetActionMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   const isActorAdmin = actorRole === "admin";
   const isActorManager = actorRole === "manager";
 
@@ -780,6 +790,94 @@ export default function AdminDashboardPage() {
       setErrorMsg((err as Error).message);
     } finally {
       setDeleteLoading(false);
+    }
+  };
+
+  const openPasswordResetModal = (targetUser: UserRecord) => {
+    setUserForPasswordReset(targetUser);
+    setResetModalMode("link");
+    setResetLinkGenerated(null);
+    setResetLinkCopied(false);
+    setTempPasswordInput("Climb@Redpoint" + Math.floor(100 + Math.random() * 900) + "!");
+    setTempPasswordCopied(false);
+    setResetActionMsg(null);
+  };
+
+  const handleAdminGenerateResetLink = async () => {
+    if (!userForPasswordReset) return;
+    setResetActionLoading(true);
+    setResetActionMsg(null);
+    try {
+      const res = await fetch("/api/admin/users/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "generate_link",
+          userId: userForPasswordReset.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to generate link");
+      setResetLinkGenerated(data.resetUrl);
+      setResetActionMsg({ type: "success", text: "Instant 1-hour reset link generated!" });
+    } catch (e) {
+      setResetActionMsg({ type: "error", text: (e as Error).message });
+    } finally {
+      setResetActionLoading(false);
+    }
+  };
+
+  const handleAdminSendResetEmail = async () => {
+    if (!userForPasswordReset) return;
+    setResetActionLoading(true);
+    setResetActionMsg(null);
+    try {
+      const res = await fetch("/api/admin/users/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "send_email",
+          userId: userForPasswordReset.id,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to dispatch email");
+      setResetActionMsg({ type: "success", text: data.message || "Reset email dispatched." });
+      if (data.resetUrl) {
+        setResetLinkGenerated(data.resetUrl);
+      }
+    } catch (e) {
+      setResetActionMsg({ type: "error", text: (e as Error).message });
+    } finally {
+      setResetActionLoading(false);
+    }
+  };
+
+  const handleAdminSetTempPassword = async () => {
+    if (!userForPasswordReset || !tempPasswordInput) return;
+    setResetActionLoading(true);
+    setResetActionMsg(null);
+    try {
+      const res = await fetch("/api/admin/users/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "set_password",
+          userId: userForPasswordReset.id,
+          tempPassword: tempPasswordInput,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update password");
+      setResetActionMsg({
+        type: "success",
+        text: "Temporary password updated and all existing sessions revoked!",
+      });
+      fetchAuditLogs();
+    } catch (e) {
+      setResetActionMsg({ type: "error", text: (e as Error).message });
+    } finally {
+      setResetActionLoading(false);
     }
   };
 
@@ -1774,6 +1872,23 @@ export default function AdminDashboardPage() {
                             >
                               Inspect
                             </button>
+                            {!(isActorManager && u.role === "admin") ? (
+                              <button
+                                onClick={() => openPasswordResetModal(u)}
+                                className="p-1.5 text-zinc-400 hover:text-amber-400 hover:bg-zinc-800 rounded-md transition cursor-pointer"
+                                title="Reset user password"
+                              >
+                                <Key className="w-3.5 h-3.5" />
+                              </button>
+                            ) : (
+                              <button
+                                disabled
+                                className="p-1.5 text-zinc-700 cursor-not-allowed opacity-30"
+                                title="Managers cannot reset Administrator accounts"
+                              >
+                                <Key className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                             {canDeleteTarget ? (
                               <button
                                 onClick={() => setUserToDelete(u)}
@@ -3209,6 +3324,233 @@ export default function AdminDashboardPage() {
                 className="px-3.5 py-2 bg-zinc-800 hover:bg-zinc-750 text-zinc-300 font-medium rounded-lg text-xs cursor-pointer"
               >
                 Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3.5: User Password Reset */}
+      {userForPasswordReset && (
+        <div
+          onClick={() => setUserForPasswordReset(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in cursor-pointer"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl space-y-4 animate-in zoom-in-95 cursor-default"
+          >
+            <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-amber-950/60 border border-amber-900/60 flex items-center justify-center text-amber-400">
+                  <Key className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-zinc-100">Reset Password</h3>
+                  <p className="text-[11px] text-zinc-400 truncate max-w-[240px]">
+                    {userForPasswordReset.name} ({userForPasswordReset.email})
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setUserForPasswordReset(null)}
+                className="p-1 rounded-md text-zinc-400 hover:text-zinc-200 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Mode Selector */}
+            <div className="flex bg-zinc-950 p-1 rounded-xl border border-zinc-800 text-xs">
+              <button
+                onClick={() => {
+                  setResetModalMode("link");
+                  setResetActionMsg(null);
+                }}
+                className={`flex-1 py-1.5 font-medium rounded-lg transition cursor-pointer ${
+                  resetModalMode === "link"
+                    ? "bg-zinc-800 text-zinc-100 shadow"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                1-Time Link
+              </button>
+              <button
+                onClick={() => {
+                  setResetModalMode("email");
+                  setResetActionMsg(null);
+                }}
+                className={`flex-1 py-1.5 font-medium rounded-lg transition cursor-pointer ${
+                  resetModalMode === "email"
+                    ? "bg-zinc-800 text-zinc-100 shadow"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                Email Dispatch
+              </button>
+              <button
+                onClick={() => {
+                  setResetModalMode("temp");
+                  setResetActionMsg(null);
+                }}
+                className={`flex-1 py-1.5 font-medium rounded-lg transition cursor-pointer ${
+                  resetModalMode === "temp"
+                    ? "bg-zinc-800 text-zinc-100 shadow"
+                    : "text-zinc-400 hover:text-zinc-200"
+                }`}
+              >
+                Set Temp Password
+              </button>
+            </div>
+
+            {/* Notification alert inside modal */}
+            {resetActionMsg && (
+              <div
+                className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
+                  resetActionMsg.type === "success"
+                    ? "bg-emerald-950/40 border-emerald-800/60 text-emerald-300"
+                    : "bg-red-950/40 border-red-800/60 text-red-300"
+                }`}
+              >
+                {resetActionMsg.type === "success" ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                )}
+                <span>{resetActionMsg.text}</span>
+              </div>
+            )}
+
+            {/* MODE 1: 1-Time Link */}
+            {resetModalMode === "link" && (
+              <div className="space-y-3">
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Generate an instant 1-hour password reset link. Copy and send it to the staff member directly via Slack, SMS, or Discord.
+                </p>
+
+                {resetLinkGenerated ? (
+                  <div className="space-y-2">
+                    <div className="p-2.5 bg-black border border-zinc-800 rounded-xl flex items-center justify-between gap-2">
+                      <span className="text-xs text-zinc-300 truncate font-mono select-all">
+                        {resetLinkGenerated}
+                      </span>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(resetLinkGenerated);
+                          setResetLinkCopied(true);
+                          setTimeout(() => setResetLinkCopied(false), 2500);
+                        }}
+                        className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-lg shrink-0 flex items-center gap-1.5 cursor-pointer transition"
+                      >
+                        {resetLinkCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-zinc-500">
+                      Link expires in 1 hour. Can only be used once.
+                    </p>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleAdminGenerateResetLink}
+                    disabled={resetActionLoading}
+                    className="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-semibold rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  >
+                    {resetActionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Generate Instant Reset Link</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* MODE 2: Email Dispatch */}
+            {resetModalMode === "email" && (
+              <div className="space-y-3">
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Trigger an automated password reset email directly to{" "}
+                  <span className="text-zinc-200 font-medium">{userForPasswordReset.email}</span> using Resend.
+                </p>
+                <button
+                  onClick={handleAdminSendResetEmail}
+                  disabled={resetActionLoading}
+                  className="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  {resetActionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Dispatch Reset Email</span>
+                </button>
+              </div>
+            )}
+
+            {/* MODE 3: Set Temporary Password */}
+            {resetModalMode === "temp" && (
+              <div className="space-y-3">
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  Set a temporary password directly on the account and immediately revoke all existing sessions.
+                </p>
+                <div>
+                  <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                    Temporary Password
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={tempPasswordInput}
+                      onChange={(e) => setTempPasswordInput(e.target.value)}
+                      className="flex-1 px-3 py-2 bg-black border border-zinc-800 text-zinc-100 text-xs rounded-xl font-mono focus:outline-none focus:border-amber-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(tempPasswordInput);
+                        setTempPasswordCopied(true);
+                        setTimeout(() => setTempPasswordCopied(false), 2000);
+                      }}
+                      className="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs flex items-center gap-1 cursor-pointer"
+                      title="Copy temporary password"
+                    >
+                      {tempPasswordCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTempPasswordInput("Climb@Redpoint" + Math.floor(100 + Math.random() * 900) + "!")
+                      }
+                      className="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs flex items-center gap-1 cursor-pointer"
+                      title="Generate new random password"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-[10px] text-zinc-500 mt-1">
+                    Must be 8+ chars with at least 1 letter, 1 number, and 1 special char.
+                  </p>
+                </div>
+                <button
+                  onClick={handleAdminSetTempPassword}
+                  disabled={resetActionLoading || !tempPasswordInput}
+                  className="w-full py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-semibold rounded-xl text-xs transition cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  {resetActionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Temporary Password</span>
+                </button>
+              </div>
+            )}
+
+            <div className="pt-2 border-t border-zinc-800 flex justify-end">
+              <button
+                onClick={() => setUserForPasswordReset(null)}
+                className="px-4 py-1.5 bg-zinc-800 hover:bg-zinc-750 text-zinc-300 text-xs font-medium rounded-lg cursor-pointer"
+              >
+                Close
               </button>
             </div>
           </div>

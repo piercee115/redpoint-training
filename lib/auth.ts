@@ -8,6 +8,7 @@ import {
   consumeInviteTokenInDb,
   logAdminAction,
 } from "./db";
+import { sendPasswordResetEmail } from "./email";
 
 const DEFAULT_APPROVED_EMAILS = [
   "staff@redpointclimbing.com",
@@ -133,6 +134,42 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     minPasswordLength: 8,
+    resetPasswordTokenExpiresIn: 3600,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url, token }, request) => {
+      const origin =
+        request?.headers?.get?.("origin") ||
+        (request?.headers?.get?.("x-forwarded-host")
+          ? `${request?.headers?.get?.("x-forwarded-proto") || "https"}://${request?.headers?.get?.("x-forwarded-host")}`
+          : null) ||
+        process.env.NEXT_PUBLIC_APP_URL ||
+        process.env.BETTER_AUTH_URL ||
+        "https://redpoint.bowieslab.xyz";
+
+      const resetUrl = `${origin.replace(/\/$/, "")}/reset-password?token=${token}`;
+
+      await sendPasswordResetEmail({
+        to: user.email,
+        name: user.name || user.email,
+        resetUrl,
+      });
+    },
+    onPasswordReset: async ({ user }) => {
+      try {
+        logAdminAction({
+          actorId: user.id,
+          actorName: user.name || user.email,
+          actorEmail: user.email,
+          actorRole: (user as Record<string, unknown>).role
+            ? String((user as Record<string, unknown>).role)
+            : "staff",
+          action: "password_reset_completed",
+          targetId: user.id,
+          targetEmail: user.email,
+          details: "Staff member completed password reset.",
+        });
+      } catch {}
+    },
   },
   user: {
     additionalFields: {
@@ -149,6 +186,18 @@ export const auth = betterAuth({
   plugins: [nextCookies()],
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // 0. Enforce password complexity on reset password
+      if (ctx.path === "/reset-password") {
+        const password = ctx.body?.newPassword;
+        if (password) {
+          const passCheck = validatePasswordComplexity(password);
+          if (!passCheck.valid) {
+            throw new APIError("BAD_REQUEST", {
+              message: passCheck.reason || "Password does not meet complexity requirements.",
+            });
+          }
+        }
+      }
       // 1. Check if public staff registration is enabled or if valid invite token is provided
       if (ctx.path === "/sign-up/email") {
         const password = ctx.body?.password;
