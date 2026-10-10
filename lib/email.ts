@@ -1,4 +1,3 @@
-import { Resend } from "resend";
 import { logAdminAction } from "./db";
 
 export interface SendPasswordResetParams {
@@ -12,17 +11,6 @@ export interface EmailSendResult {
   messageId?: string;
   method: "resend" | "logged" | "failed";
   error?: string;
-}
-
-/**
- * Gets configured Resend client if API key is present in environment.
- */
-function getResendClient(): Resend | null {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey || apiKey.trim() === "") {
-    return null;
-  }
-  return new Resend(apiKey.trim());
 }
 
 /**
@@ -212,7 +200,7 @@ function buildPasswordResetHtml({ name, resetUrl }: { name?: string; resetUrl: s
 }
 
 /**
- * Sends a password reset email using Resend, or falls back to system logging if unconfigured.
+ * Sends a password reset email using Resend REST API, or falls back to system logging if unconfigured.
  */
 export async function sendPasswordResetEmail({
   to,
@@ -220,9 +208,9 @@ export async function sendPasswordResetEmail({
   resetUrl,
 }: SendPasswordResetParams): Promise<EmailSendResult> {
   const cleanEmail = to.trim().toLowerCase();
-  const resend = getResendClient();
+  const apiKey = process.env.RESEND_API_KEY?.trim();
 
-  if (!resend) {
+  if (!apiKey) {
     console.warn(
       `[Email Dispatch] RESEND_API_KEY is not set. Reset link for ${cleanEmail}: ${resetUrl}`
     );
@@ -248,25 +236,35 @@ export async function sendPasswordResetEmail({
     const fromAddress = getFromAddress();
     const html = buildPasswordResetHtml({ name, resetUrl });
 
-    const response = await resend.emails.send({
-      from: fromAddress,
-      to: cleanEmail,
-      subject: "Reset your Redpoint Training password",
-      html,
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromAddress,
+        to: cleanEmail,
+        subject: "Reset your Redpoint Training password",
+        html,
+      }),
     });
 
-    if (response.error) {
-      console.error(`[Resend Error] Failed to send email to ${cleanEmail}:`, response.error);
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const errMsg = data.message || `Resend HTTP error ${res.status}`;
+      console.error(`[Resend Error] Failed to send email to ${cleanEmail}:`, data);
       return {
         success: false,
         method: "failed",
-        error: response.error.message || "Failed to deliver email through Resend.",
+        error: errMsg,
       };
     }
 
     return {
       success: true,
-      messageId: response.data?.id,
+      messageId: data.id,
       method: "resend",
     };
   } catch (err: unknown) {
