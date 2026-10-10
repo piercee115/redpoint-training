@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { AuthModalProvider } from "@/components/auth-modal-provider";
+import { InactivityProvider } from "@/components/inactivity-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,13 +42,15 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AuthModalProvider>
-          <DashboardShell
-            initialGroups={groups}
-            initialStaffTrackGroups={staffTrackGroups}
-            initialCount={allCount}
-          >
-            {children}
-          </DashboardShell>
+          <InactivityProvider>
+            <DashboardShell
+              initialGroups={groups}
+              initialStaffTrackGroups={staffTrackGroups}
+              initialCount={allCount}
+            >
+              {children}
+            </DashboardShell>
+          </InactivityProvider>
         </AuthModalProvider>
       </body>
     </html>

@@ -130,6 +130,10 @@ export const auth = betterAuth({
     useSecureCookies: process.env.NODE_ENV === "production",
     disableCSRFCheck: process.env.NODE_ENV !== "production",
   },
+  session: {
+    expiresIn: 60 * 60 * 8, // 8 hours absolute session expiration (standard staff shift)
+    updateAge: 60 * 15, // Rolling session refresh every 15 minutes of active usage
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

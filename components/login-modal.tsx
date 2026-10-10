@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { signIn, signUp, signOut, forgetPassword } from "@/lib/auth-client";
+import { signIn, signUp, signOut, forgetPassword, useSession } from "@/lib/auth-client";
 import {
   X,
   Lock,
@@ -26,6 +26,7 @@ interface LoginModalProps {
 
 export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToken: propInviteToken }: LoginModalProps) {
   const router = useRouter();
+  const { data: session } = useSession();
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -92,7 +93,14 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  // If user is already authenticated, close modal immediately
+  useEffect(() => {
+    if (isOpen && session?.user) {
+      onClose();
+    }
+  }, [isOpen, session?.user, onClose]);
+
+  if (!isOpen || session?.user) return null;
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -2,7 +2,8 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signIn, signUp, signOut, forgetPassword } from "@/lib/auth-client";
+import Link from "next/link";
+import { signIn, signUp, signOut, forgetPassword, useSession } from "@/lib/auth-client";
 import { Lock, Eye, EyeOff, UserCheck, AlertCircle, ArrowRight, Loader2, ShieldCheck, KeyRound, ArrowLeft } from "lucide-react";
 
 function LoginForm() {
@@ -10,6 +11,15 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const from = searchParams.get("from") || "/";
   const inviteParam = searchParams.get("invite");
+  const reasonParam = searchParams.get("reason");
+  const { data: session, isPending: sessionLoading } = useSession();
+
+  // If already authenticated and not redeeming an invite link, redirect to dashboard
+  useEffect(() => {
+    if (!sessionLoading && session?.user && !inviteParam) {
+      router.replace((from || "/") as any);
+    }
+  }, [session, sessionLoading, inviteParam, from, router]);
 
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">(inviteParam ? "signup" : "signin");
   const [email, setEmail] = useState("");
@@ -174,6 +184,50 @@ function LoginForm() {
     }
   };
 
+  // If user is already authenticated:
+  if (session?.user) {
+    if (inviteParam) {
+      return (
+        <div className="w-full max-w-md bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-8 shadow-2xl shadow-black relative z-10 text-center animate-in fade-in duration-200">
+          <div className="w-12 h-12 rounded-2xl bg-amber-950/60 border border-amber-800/60 text-amber-400 flex items-center justify-center mx-auto mb-4">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-bold text-zinc-100">Already Signed In</h2>
+          <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
+            You are currently signed in as <strong className="text-zinc-200">{session.user.name || session.user.email}</strong>.
+            To redeem this invite link for another staff account, please sign out first.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                window.location.reload();
+              }}
+              className="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
+            >
+              Sign Out & Redeem Invite
+            </button>
+            <Link
+              href="/"
+              className="w-full py-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs font-medium rounded-xl transition text-center"
+            >
+              Continue to Dashboard
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="w-full max-w-sm bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-8 shadow-2xl shadow-black relative z-10 text-center flex flex-col items-center justify-center animate-in fade-in duration-200">
+        <Loader2 className="w-8 h-8 text-red-500 animate-spin mb-3" />
+        <h2 className="text-base font-semibold text-zinc-100">Already Signed In</h2>
+        <p className="text-xs text-zinc-400 mt-1">Redirecting to your dashboard...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-md flex flex-col items-center">
       <div className="w-full bg-zinc-950/90 backdrop-blur-2xl border border-zinc-800/80 rounded-3xl p-8 shadow-2xl shadow-black relative z-10 flex flex-col">
@@ -197,6 +251,19 @@ function LoginForm() {
               : "Enter your registered email address to receive a 1-hour secure password reset link."}
           </p>
         </div>
+
+        {/* Inactivity banner */}
+        {reasonParam === "inactivity" && (
+          <div className="mb-5 p-3.5 bg-amber-950/40 border border-amber-800/60 rounded-2xl text-xs flex items-start gap-3 animate-in fade-in duration-150">
+            <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-semibold text-zinc-100">Session Timed Out</div>
+              <p className="text-zinc-300 text-[11px] mt-0.5 leading-relaxed">
+                You were automatically signed out due to inactivity. Please sign in to resume your training session.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Tab switcher */}
         {mode !== "forgot" ? (
