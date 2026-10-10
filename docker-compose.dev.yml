@@ -8,7 +8,7 @@ services:
     ports:
       - "${PORT:-3028}:3028"
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
       - PORT=3028
       - HOSTNAME=0.0.0.0
       - DATABASE_PATH=/app/data/staging-auth.db
@@ -16,8 +16,11 @@ services:
       - .env
       - .env.local
     volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/.next
       - ./data:/app/data
       - ./gcp-key.json:/app/gcp-key.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3028/api/modules"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
