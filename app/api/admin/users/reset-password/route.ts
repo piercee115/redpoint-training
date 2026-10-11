@@ -144,8 +144,20 @@ export async function POST(req: Request) {
         details: `Triggered password reset email for ${targetUser.email} (Method: ${emailResult.method}).`,
       });
 
+      if (emailResult.method === "failed") {
+        return NextResponse.json({
+          success: true,
+          emailDelivered: false,
+          method: "failed",
+          resetUrl,
+          error: emailResult.error,
+          message: `Email dispatch failed (${emailResult.error}). A secure reset link has been generated below for manual delivery.`,
+        });
+      }
+
       return NextResponse.json({
         success: true,
+        emailDelivered: true,
         method: emailResult.method,
         resetUrl: emailResult.method === "logged" ? resetUrl : undefined,
         message:

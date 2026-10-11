@@ -45,6 +45,7 @@ import {
   CreditCard,
   GraduationCap,
   Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import { STATION_META } from "@/lib/types";
 import { STAFF_TRACK_TOTAL_COUNT } from "@/lib/staff-track";
@@ -265,7 +266,7 @@ export default function AdminDashboardPage() {
   const [tempPasswordInput, setTempPasswordInput] = useState("");
   const [tempPasswordCopied, setTempPasswordCopied] = useState(false);
   const [resetActionLoading, setResetActionLoading] = useState(false);
-  const [resetActionMsg, setResetActionMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [resetActionMsg, setResetActionMsg] = useState<{ type: "success" | "error" | "warning"; text: string } | null>(null);
 
   const isActorAdmin = actorRole === "admin";
   const isActorManager = actorRole === "manager";
@@ -842,7 +843,14 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to dispatch email");
-      setResetActionMsg({ type: "success", text: data.message || "Reset email dispatched." });
+      if (data.emailDelivered === false || data.method === "failed") {
+        setResetActionMsg({
+          type: "warning",
+          text: data.message || "Email dispatch failed. A fallback reset link has been generated below.",
+        });
+      } else {
+        setResetActionMsg({ type: "success", text: data.message || "Reset email dispatched." });
+      }
       if (data.resetUrl) {
         setResetLinkGenerated(data.resetUrl);
       }
@@ -3409,15 +3417,19 @@ export default function AdminDashboardPage() {
                 className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${
                   resetActionMsg.type === "success"
                     ? "bg-emerald-950/40 border-emerald-800/60 text-emerald-300"
+                    : resetActionMsg.type === "warning"
+                    ? "bg-amber-950/40 border-amber-800/60 text-amber-300"
                     : "bg-red-950/40 border-red-800/60 text-red-300"
                 }`}
               >
                 {resetActionMsg.type === "success" ? (
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                ) : resetActionMsg.type === "warning" ? (
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                 )}
-                <span>{resetActionMsg.text}</span>
+                <span className="leading-relaxed">{resetActionMsg.text}</span>
               </div>
             )}
 
@@ -3487,6 +3499,46 @@ export default function AdminDashboardPage() {
                   {resetActionLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Dispatch Reset Email</span>
                 </button>
+
+                {resetLinkGenerated && (
+                  <div className="space-y-2 pt-2 border-t border-zinc-800/80">
+                    <div className="flex items-center justify-between text-xs text-zinc-300">
+                      <span className="font-semibold text-amber-400 flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                        Fallback Reset Link
+                      </span>
+                      <span className="text-[11px] text-zinc-500">Expires in 1 hr</span>
+                    </div>
+                    <div className="p-2.5 bg-black border border-zinc-800 rounded-xl flex items-center justify-between gap-2">
+                      <span className="text-xs text-zinc-300 truncate font-mono select-all">
+                        {resetLinkGenerated}
+                      </span>
+                      <button
+                        onClick={() => {
+                          navigator.clipboard.writeText(resetLinkGenerated);
+                          setResetLinkCopied(true);
+                          setTimeout(() => setResetLinkCopied(false), 2500);
+                        }}
+                        className="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold rounded-lg shrink-0 flex items-center gap-1.5 cursor-pointer transition"
+                      >
+                        {resetLinkCopied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-200" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-zinc-500 leading-normal">
+                      Share this one-time link directly with the staff member if their email inbox is unreachable.
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
