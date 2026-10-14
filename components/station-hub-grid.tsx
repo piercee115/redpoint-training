@@ -245,24 +245,24 @@ export function StationHubGrid({
             return (
               <div
                 key={section.id}
-                className="space-y-4 bg-zinc-950/40 border border-zinc-850/80 rounded-2xl p-5 sm:p-6"
+                className="space-y-4 bg-white/70 dark:bg-zinc-950/40 border border-zinc-200/80 dark:border-zinc-850/80 rounded-2xl p-5 sm:p-6 shadow-xs"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-850/80 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-850/80 pb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-400 shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center text-red-500 dark:text-red-400 shrink-0">
                       <SectionIcon className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-red-400">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-red-500 dark:text-red-400">
                           Section {secIdx + 1}
                         </span>
-                        <span className="text-zinc-600">•</span>
-                        <h3 className="text-sm sm:text-base font-bold text-zinc-100">
+                        <span className="text-zinc-400 dark:text-zinc-600">•</span>
+                        <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
                           {section.name}
                         </h3>
                       </div>
-                      <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
                         {section.description}
                       </p>
                     </div>
@@ -270,7 +270,7 @@ export function StationHubGrid({
 
                   <div className="flex items-center gap-2 text-xs text-zinc-500 shrink-0">
                     {section.modules.some((m) => m.hasVideo) && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/70 border border-rose-800/60 text-rose-300 flex items-center gap-1 shadow-sm">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800/60 text-rose-600 dark:text-rose-300 flex items-center gap-1 shadow-sm">
                         <Play className="w-2.5 h-2.5 fill-current" />
                         <span>
                           {section.modules.filter((m) => m.hasVideo).length} Video
@@ -278,9 +278,9 @@ export function StationHubGrid({
                         </span>
                       </span>
                     )}
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
                       {mounted && completedInSection > 0 ? (
-                        <span className="text-emerald-400 font-semibold">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                           {completedInSection}/{section.modules.length} Completed
                         </span>
                       ) : (
@@ -305,21 +305,21 @@ export function StationHubGrid({
                       <Link
                         key={mod.slug}
                         href={`/modules/${mod.slug}`}
-                        className={`p-4 bg-zinc-900/60 hover:bg-zinc-900 border ${
+                        className={`p-4 bg-white/90 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-900 border ${
                           completed
-                            ? "border-emerald-500/30 bg-emerald-950/10"
-                            : "border-zinc-800/80 hover:border-zinc-700"
+                            ? "border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/10"
+                            : "border-zinc-200 dark:border-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 shadow-2xs"
                         } rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] group flex flex-col justify-between space-y-3 cursor-pointer`}
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-800/90 text-zinc-300 border border-zinc-700/60">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60">
                                 Step {mod.staffTrackStep || "•"}
                               </span>
 
                               {mod.hasVideo && (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-400 bg-rose-950/70 border border-rose-800/60 px-2 py-0.5 rounded-full shadow-sm">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800/60 px-2 py-0.5 rounded-full shadow-sm">
                                   <Play className="w-2.5 h-2.5 fill-current" />
                                   <span>Video</span>
                                 </span>
@@ -327,32 +327,32 @@ export function StationHubGrid({
                             </div>
 
                             {completed ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 px-2 py-0.2 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 px-2 py-0.2 rounded-full bg-emerald-500/10 border border-emerald-500/20">
                                 <CheckCircle2 className="w-3 h-3" />
                                 <span>Passed</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-                                <Clock className="w-3 h-3 text-zinc-500" />
+                              <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                                <Clock className="w-3 h-3 text-zinc-400 dark:text-zinc-500" />
                                 <span>{mod.readTime}</span>
                               </span>
                             )}
                           </div>
 
-                          <h4 className="text-xs sm:text-sm font-bold text-zinc-100 group-hover:text-red-400 transition-colors line-clamp-2 leading-snug">
+                          <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2 leading-snug">
                             {mod.title}
                           </h4>
 
-                          <p className="text-[11px] text-zinc-400 line-clamp-2 leading-relaxed">
+                          <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                             {mod.excerpt}
                           </p>
                         </div>
 
-                        <div className="pt-2 border-t border-zinc-850/60 flex items-center justify-between text-[11px] text-zinc-500 group-hover:text-zinc-300 transition-colors">
+                        <div className="pt-2 border-t border-zinc-100 dark:border-zinc-850/60 flex items-center justify-between text-[11px] text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 transition-colors">
                           <span className={`px-1.5 py-0.2 rounded border text-[10px] font-medium ${colorScheme.badge}`}>
                             {mod.category}
                           </span>
-                          <span className="flex items-center gap-1 font-medium group-hover:text-red-400 transition-colors">
+                          <span className="flex items-center gap-1 font-medium text-zinc-600 dark:text-zinc-400 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
                             <span>Open Guide</span>
                             <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                           </span>
@@ -385,7 +385,7 @@ export function StationHubGrid({
                 <Link
                   key={group.id}
                   href={firstSlug ? `/modules/${firstSlug}` : "#"}
-                  className={`p-4.5 bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 ${colorScheme.border} rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/50 active:scale-[0.99] group flex flex-col justify-between space-y-3.5 cursor-pointer`}
+                  className={`p-4.5 bg-white/90 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-850 ${colorScheme.border} rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-black/50 active:scale-[0.99] group flex flex-col justify-between space-y-3.5 cursor-pointer shadow-xs`}
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
@@ -396,7 +396,7 @@ export function StationHubGrid({
                       </div>
                       <div className="flex items-center gap-1.5">
                         {group.modules.some((m) => m.hasVideo) && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/70 border border-rose-800/60 text-rose-300 flex items-center gap-1 shadow-sm">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-800/60 text-rose-600 dark:text-rose-300 flex items-center gap-1 shadow-sm">
                             <Play className="w-2.5 h-2.5 fill-current" />
                             <span>
                               {group.modules.filter((m) => m.hasVideo).length} Video
@@ -404,7 +404,7 @@ export function StationHubGrid({
                             </span>
                           </span>
                         )}
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-800/90 text-zinc-300 border border-zinc-700/60 transition-colors group-hover:border-zinc-600">
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/60 transition-colors group-hover:border-zinc-300 dark:group-hover:border-zinc-600">
                           {group.modules.length} guides
                         </span>
                       </div>
@@ -412,17 +412,17 @@ export function StationHubGrid({
 
                     <div>
                       <h3
-                        className={`font-bold text-zinc-100 text-sm ${colorScheme.text} transition-colors`}
+                        className={`font-bold text-zinc-900 dark:text-zinc-100 text-sm ${colorScheme.text} transition-colors`}
                       >
                         {group.category}
                       </h3>
-                      <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
                         {group.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-zinc-850/60 flex items-center justify-between text-xs text-zinc-500 group-hover:text-zinc-300 transition-colors">
+                  <div className="pt-2 border-t border-zinc-100 dark:border-zinc-850/60 flex items-center justify-between text-xs text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300 transition-colors">
                     <span className="font-medium text-[11px]">View procedures</span>
                     <ArrowRight
                       className={`w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-200 ${colorScheme.text}`}
@@ -435,20 +435,20 @@ export function StationHubGrid({
 
           {/* Locked Modules Drawer */}
           {mounted && isAdminOrManager && lockedGroups.length > 0 && (
-            <div className="border border-zinc-850 bg-zinc-950/70 rounded-2xl overflow-hidden transition-all duration-200">
+            <div className="border border-zinc-200 dark:border-zinc-850 bg-white dark:bg-zinc-950/70 rounded-2xl overflow-hidden transition-all duration-200 shadow-xs">
               <button
                 type="button"
                 onClick={() => setIsLockedDrawerOpen((prev) => !prev)}
-                className="w-full p-4 flex items-center justify-between hover:bg-zinc-900/50 active:bg-zinc-900/70 transition-colors cursor-pointer text-left"
+                className="w-full p-4 flex items-center justify-between hover:bg-zinc-50 dark:hover:bg-zinc-900/50 active:bg-zinc-100 dark:active:bg-zinc-900/70 transition-colors cursor-pointer text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 transition-transform group-hover:scale-105">
+                  <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-500 dark:text-zinc-400 transition-transform group-hover:scale-105">
                     <Lock className="w-4 h-4 text-zinc-400" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-zinc-300 flex items-center gap-2">
+                    <div className="text-xs font-bold text-zinc-800 dark:text-zinc-300 flex items-center gap-2">
                       <span>Locked Modules</span>
-                      <span className="text-[10px] bg-zinc-850 text-zinc-400 px-2 py-0.2 rounded-full border border-zinc-750 font-medium">
+                      <span className="text-[10px] bg-zinc-100 dark:bg-zinc-850 text-zinc-600 dark:text-zinc-400 px-2 py-0.2 rounded-full border border-zinc-200 dark:border-zinc-750 font-medium">
                         {lockedGroups.length} stations • {totalLockedGuides} guides
                       </span>
                     </div>

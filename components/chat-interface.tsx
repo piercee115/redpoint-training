@@ -247,24 +247,24 @@ export function ChatInterface({
   const isWaitingForFirstChunk = isLoading && !isAiStreaming;
 
   const content = (
-    <div className="flex flex-col h-full bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl shadow-black overflow-hidden font-sans">
+    <div className="flex flex-col h-full bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl shadow-zinc-950/20 dark:shadow-black overflow-hidden font-sans">
       {/* Header */}
-      <div className="p-4 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between">
+      <div className="p-4 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-200 shrink-0">
-            <MessageSquare className="w-4 h-4 text-zinc-200" />
+          <div className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-700 dark:text-zinc-200 shrink-0">
+            <MessageSquare className="w-4 h-4 text-zinc-700 dark:text-zinc-200" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-bold text-zinc-100 text-sm tracking-tight">
+              <h2 className="font-bold text-zinc-900 dark:text-zinc-100 text-sm tracking-tight">
                 Redpoint Assistant
               </h2>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-emerald-400" />
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                 <span>Verified SOPs</span>
               </span>
             </div>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Standard Operating Procedures & Knowledge Base
             </p>
           </div>
@@ -274,7 +274,7 @@ export function ChatInterface({
           {messages.length > 0 && (
             <button
               onClick={clearChat}
-              className="px-2.5 py-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5 border border-zinc-800"
+              className="px-2.5 py-1 rounded-lg text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-[11px] font-semibold transition cursor-pointer flex items-center gap-1.5 border border-zinc-200 dark:border-zinc-800"
               title="Erase conversation context and start a new chat"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -284,7 +284,7 @@ export function ChatInterface({
 
           <button
             onClick={handleDisableClick}
-            className="px-2 py-1 rounded-lg text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800 text-[11px] transition cursor-pointer flex items-center gap-1"
+            className="px-2.5 py-1 rounded-lg text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-[11px] transition cursor-pointer flex items-center gap-1"
             title="Turn off Assistant in this browser"
           >
             <span>Turn Off Assistant</span>
@@ -293,7 +293,7 @@ export function ChatInterface({
           {onClose && (
             <button
               onClick={handleClose}
-              className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+              className="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
               title="Close Assistant"
             >
               <X className="w-4 h-4" />
@@ -304,18 +304,18 @@ export function ChatInterface({
 
       {/* Active Module Focus Banner */}
       {activeModule && (
-        <div className="px-4 py-2 bg-zinc-900/60 border-b border-zinc-800 flex items-center justify-between text-xs transition-all">
-          <div className="flex items-center gap-2 truncate text-zinc-300">
-            <BookOpen className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <span className="text-zinc-400 text-[11px]">Context:</span>
-            <span className="font-medium truncate text-zinc-200">{activeModule.title}</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-400 shrink-0">
+        <div className="px-4 py-2 bg-zinc-100/70 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs transition-all">
+          <div className="flex items-center gap-2 truncate text-zinc-700 dark:text-zinc-300">
+            <BookOpen className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
+            <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Context:</span>
+            <span className="font-medium truncate text-zinc-900 dark:text-zinc-200">{activeModule.title}</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-400 shrink-0">
               {activeModule.category}
             </span>
           </div>
           <button
             onClick={() => setActiveModule(undefined)}
-            className="text-[11px] text-zinc-400 hover:text-zinc-200 ml-2 underline underline-offset-2 shrink-0 cursor-pointer"
+            className="text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 ml-2 underline underline-offset-2 shrink-0 cursor-pointer"
             title="Search entire knowledge base instead"
           >
             Clear context
@@ -462,26 +462,26 @@ export function ChatInterface({
                       }`}
                     >
                       {m.role !== "user" && (
-                        <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
-                          <MessageSquare className="w-4 h-4 text-zinc-300" />
+                        <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-xs">
+                          <MessageSquare className="w-4 h-4 text-zinc-600 dark:text-zinc-300" />
                         </div>
                       )}
 
                       <div
                         className={`max-w-[85%] p-4 rounded-2xl ${
                           m.role === "user"
-                            ? "bg-red-600 text-white font-medium rounded-tr-none shadow-md shadow-red-950/30"
-                            : "bg-zinc-900/90 border border-zinc-800 text-zinc-200 rounded-tl-none shadow-sm relative group hover:border-zinc-700 transition-colors"
+                            ? "bg-red-600 text-white font-medium rounded-tr-none shadow-md shadow-red-950/20 dark:shadow-red-950/30"
+                            : "bg-zinc-100/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-tl-none shadow-xs relative group hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
                         }`}
                       >
                         {m.role === "user" ? (
                           <p className="whitespace-pre-wrap">{m.content}</p>
                         ) : isRoleRestricted ? (
                           <div className="space-y-1.5">
-                            <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                            <div className="text-[10px] font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                               Role Clearance Required
                             </div>
-                            <p className="text-zinc-300 leading-relaxed">{m.content}</p>
+                            <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">{m.content}</p>
                           </div>
                         ) : (
                           <div className="relative">
@@ -492,11 +492,11 @@ export function ChatInterface({
                             {!isLoading && (
                               <button
                                 onClick={() => copyToClipboard(m.content, m.id)}
-                                className="absolute top-2 right-2 p-1.5 rounded-md bg-zinc-800/90 hover:bg-zinc-750 border border-zinc-700/60 text-zinc-400 hover:text-white opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                                className="absolute top-2 right-2 p-1.5 rounded-md bg-white/90 hover:bg-zinc-100 dark:bg-zinc-800/90 dark:hover:bg-zinc-750 border border-zinc-200 dark:border-zinc-700/60 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white opacity-0 group-hover:opacity-100 transition cursor-pointer shadow-xs"
                                 title="Copy response"
                               >
                                 {copiedId === m.id ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                  <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
@@ -507,7 +507,7 @@ export function ChatInterface({
                       </div>
 
                       {m.role === "user" && (
-                        <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0 text-xs font-bold text-zinc-300 mt-0.5 shadow-sm">
+                        <div className="w-8 h-8 rounded-lg bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center shrink-0 text-xs font-bold text-zinc-700 dark:text-zinc-300 mt-0.5 shadow-xs">
                           <User className="w-4 h-4" />
                         </div>
                       )}
@@ -520,16 +520,16 @@ export function ChatInterface({
             {/* Sleek Thinking Pulse (Only displayed BEFORE first token arrives) */}
             {isWaitingForFirstChunk && (
               <div className="flex gap-3 text-xs justify-start animate-in fade-in-0 duration-200">
-                <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0 text-zinc-400 mt-0.5 shadow-sm">
-                  <MessageSquare className="w-4 h-4 text-zinc-400" />
+                <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center shrink-0 text-zinc-500 dark:text-zinc-400 mt-0.5 shadow-xs">
+                  <MessageSquare className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
                 </div>
-                <div className="bg-zinc-900/90 border border-zinc-800 text-zinc-400 px-4 py-3 rounded-2xl rounded-tl-none flex items-center gap-3 shadow-sm">
+                <div className="bg-zinc-100 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 px-4 py-3 rounded-2xl rounded-tl-none flex items-center gap-3 shadow-xs">
                   <span className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:-0.3s]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce [animation-delay:-0.15s]" />
                     <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-bounce" />
                   </span>
-                  <span className="text-[11px] text-zinc-400 font-medium">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-400 font-medium">
                     {activeModule
                       ? `Searching ${activeModule.title}...`
                       : THINKING_STAGES[thinkingStageIndex].text}
@@ -542,12 +542,12 @@ export function ChatInterface({
 
           {/* New Chat Prompt for Long Threads */}
           {messages.length >= 8 && (
-            <div className="flex items-center justify-between px-4 py-1.5 bg-zinc-950 border-t border-zinc-900 text-[11px] text-zinc-500">
+            <div className="flex items-center justify-between px-4 py-1.5 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-900 text-[11px] text-zinc-500">
               <span>Switching gym topics?</span>
               <button
                 type="button"
                 onClick={clearChat}
-                className="text-zinc-400 hover:text-zinc-200 transition underline underline-offset-2 cursor-pointer font-medium"
+                className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition underline underline-offset-2 cursor-pointer font-medium"
               >
                 Start new chat
               </button>
@@ -555,7 +555,7 @@ export function ChatInterface({
           )}
 
           {/* Input Footer */}
-          <form onSubmit={handleSubmit} className="p-3 bg-zinc-950 border-t border-zinc-800">
+          <form onSubmit={handleSubmit} className="p-3 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800">
             <div className="relative flex items-center">
               <input
                 value={input}
@@ -568,12 +568,12 @@ export function ChatInterface({
                 }
                 className={`w-full pl-4 ${
                   input.length >= 1000 ? "pr-24" : "pr-12"
-                } py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-xs md:text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-700 transition`}
+                } py-2.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-xl text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-red-500 dark:focus:border-zinc-700 transition`}
               />
               {input.length >= 1000 && (
                 <span
                   className={`absolute right-10 text-[10px] font-mono select-none ${
-                    input.length >= 1450 ? "text-amber-400 font-semibold" : "text-zinc-500"
+                    input.length >= 1450 ? "text-amber-500 font-semibold" : "text-zinc-400 dark:text-zinc-500"
                   }`}
                 >
                   {input.length}/1500

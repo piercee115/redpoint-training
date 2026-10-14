@@ -1,7 +1,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  --background: #f8fafc;
+  --foreground: #09090b;
+}
+
+html.dark, :root:not(.light) {
   --background: #000000;
   --foreground: #f8fafc;
 }
@@ -17,7 +24,16 @@ body {
   color-scheme: dark;
 }
 
+html.light body {
+  color-scheme: light;
+}
+
 ::selection {
+  background-color: rgba(220, 38, 38, 0.25);
+  color: #dc2626;
+}
+
+html.dark ::selection {
   background-color: rgba(220, 38, 38, 0.3);
   color: #ffffff;
 }
@@ -36,4 +52,14 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #3f3f46;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

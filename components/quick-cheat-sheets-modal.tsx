@@ -229,20 +229,20 @@ export function QuickCheatSheetsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-zinc-950 border border-zinc-800 rounded-3xl shadow-2xl shadow-black overflow-hidden flex flex-col h-[85vh] max-h-[780px] min-h-[520px] animate-in fade-in zoom-in-95 duration-200 cursor-default"
+        className="w-full max-w-4xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl shadow-2xl shadow-zinc-950/20 dark:shadow-black overflow-hidden flex flex-col h-[85vh] max-h-[780px] min-h-[520px] animate-in fade-in zoom-in-95 duration-200 cursor-default"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-5 bg-gradient-to-r from-zinc-900 via-black to-zinc-950 border-b border-zinc-800 flex items-center justify-between shrink-0">
+        <div className="p-5 bg-gradient-to-r from-zinc-50 via-zinc-100 to-zinc-50 dark:from-zinc-900 dark:via-black dark:to-zinc-950 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-red-950/60">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-red-950/30 dark:shadow-red-950/60">
               <Zap className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-extrabold text-zinc-100 text-lg tracking-tight">
+              <h2 className="font-extrabold text-zinc-900 dark:text-zinc-100 text-lg tracking-tight">
                 Front Desk Quick SOPs
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 Step-by-step procedures for common front desk transactions.
               </p>
             </div>
@@ -250,7 +250,7 @@ export function QuickCheatSheetsModal({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 active:scale-95 transition-all cursor-pointer"
+            className="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 active:scale-95 transition-all cursor-pointer"
             aria-label="Close Quick SOPs"
           >
             <X className="w-5 h-5" />
@@ -260,12 +260,12 @@ export function QuickCheatSheetsModal({
         {/* Body Layout: Left Tab Selector, Right Step Guide */}
         <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 overflow-hidden">
           {/* Left Tab List */}
-          <div className="h-full p-3 bg-black/50 border-r border-zinc-800/80 overflow-y-auto space-y-1.5">
+          <div className="h-full p-3 bg-zinc-50/70 dark:bg-black/50 border-r border-zinc-200 dark:border-zinc-800/80 overflow-y-auto space-y-1.5">
             <div className="px-3 py-1.5 text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
               Select Front Desk Situation
             </div>
             {visibleSheets.length === 0 ? (
-              <div className="p-4 text-center text-xs text-zinc-500">
+              <div className="p-4 text-center text-xs text-zinc-400 dark:text-zinc-500">
                 No quick SOPs accessible for your role.
               </div>
             ) : (
@@ -279,15 +279,15 @@ export function QuickCheatSheetsModal({
                     onClick={() => setActiveTab(sheet.id)}
                     className={`w-full text-left p-3 rounded-2xl transition-all duration-150 active:scale-[0.98] flex items-start gap-3 cursor-pointer group ${
                       isActive
-                        ? "bg-zinc-900 text-zinc-100 border border-zinc-700 shadow-md"
-                        : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/50 hover:translate-x-0.5 border border-transparent"
+                        ? "bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 shadow-sm"
+                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-900/50 hover:translate-x-0.5 border border-transparent"
                     }`}
                   >
                     <div
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-150 group-hover:scale-105 ${
                         isActive
                           ? "bg-gradient-to-tr " + sheet.color + " text-white shadow-md"
-                          : "bg-zinc-800 text-zinc-400 group-hover:text-zinc-200"
+                          : "bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -309,31 +309,31 @@ export function QuickCheatSheetsModal({
           </div>
 
           {/* Right Content Pane - Full Height with Internal Scroll */}
-          <div className="h-full md:col-span-2 p-6 overflow-y-auto space-y-6 bg-zinc-950 flex flex-col justify-between">
+          <div className="h-full md:col-span-2 p-6 overflow-y-auto space-y-6 bg-white dark:bg-zinc-950 flex flex-col justify-between">
             {currentSheet ? (
               <div className="space-y-6">
                 {/* Sheet Title & Summary */}
-                <div className="space-y-2 pb-4 border-b border-zinc-900">
-                  <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-zinc-900 text-amber-400 text-xs font-bold border border-zinc-800">
+                <div className="space-y-2 pb-4 border-b border-zinc-200 dark:border-zinc-900">
+                  <div className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-zinc-900 text-amber-800 dark:text-amber-400 text-xs font-bold border border-amber-200 dark:border-zinc-800">
                     <span>{currentSheet.badge}</span>
                   </div>
-                  <h3 className="text-xl font-extrabold text-zinc-100 tracking-tight">
+                  <h3 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
                     {currentSheet.title}
                   </h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{currentSheet.summary}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{currentSheet.summary}</p>
                 </div>
 
                 {/* Warning Box if any */}
                 {currentSheet.warning && (
-                  <div className="p-3.5 bg-amber-950/30 border border-amber-800/50 rounded-2xl flex items-start gap-3 text-amber-300 text-xs animate-in fade-in duration-200">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+                  <div className="p-3.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-2xl flex items-start gap-3 text-amber-800 dark:text-amber-300 text-xs animate-in fade-in duration-200">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                     <span className="leading-relaxed">{currentSheet.warning}</span>
                   </div>
                 )}
 
                 {/* Step-by-Step List */}
                 <div className="space-y-4">
-                  <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
                     Follow These Quick Steps:
                   </h4>
 
@@ -341,15 +341,15 @@ export function QuickCheatSheetsModal({
                     {currentSheet.steps.map((step, idx) => (
                       <div
                         key={idx}
-                        className="p-4 bg-black/60 border border-zinc-900 rounded-2xl space-y-1.5 hover:border-zinc-800 transition-all duration-150"
+                        className="p-4 bg-zinc-50 dark:bg-black/60 border border-zinc-200 dark:border-zinc-900 rounded-2xl space-y-1.5 hover:border-zinc-300 dark:hover:border-zinc-800 transition-all duration-150 shadow-xs"
                       >
-                        <div className="font-bold text-zinc-100 text-xs flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <div className="font-bold text-zinc-900 dark:text-zinc-100 text-xs flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <span>{step.title}</span>
                         </div>
-                        <p className="text-xs text-zinc-400 pl-6 leading-relaxed">{step.desc}</p>
+                        <p className="text-xs text-zinc-600 dark:text-zinc-400 pl-6 leading-relaxed">{step.desc}</p>
                         {step.tip && (
-                          <div className="ml-6 mt-2 text-[11px] text-amber-400/90 bg-amber-950/20 px-2.5 py-1 rounded-lg border border-amber-900/30">
+                          <div className="ml-6 mt-2 text-[11px] text-amber-800 dark:text-amber-400/90 bg-amber-100/70 dark:bg-amber-950/20 px-2.5 py-1 rounded-lg border border-amber-200 dark:border-amber-900/30">
                             <strong>Staff Tip:</strong> {step.tip}
                           </div>
                         )}
@@ -359,14 +359,14 @@ export function QuickCheatSheetsModal({
                 </div>
               </div>
             ) : (
-              <div className="h-full flex items-center justify-center p-8 text-center text-xs text-zinc-500">
+              <div className="h-full flex items-center justify-center p-8 text-center text-xs text-zinc-400 dark:text-zinc-500">
                 No quick SOPs available for your role clearance.
               </div>
             )}
 
             {/* Full Guide & Assistant Inquiry Footer */}
             {currentSheet && (
-              <div className="pt-4 border-t border-zinc-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="pt-4 border-t border-zinc-200 dark:border-zinc-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 {onOpenGemini && !isAiDisabled ? (
                   <button
                     onClick={() => {
@@ -375,9 +375,9 @@ export function QuickCheatSheetsModal({
                         `Give me detailed step-by-step instructions and common pitfalls for "${currentSheet.title}".`
                       );
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-850 active:scale-95 border border-zinc-800 hover:border-amber-500/40 text-amber-300 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-850 active:scale-95 border border-zinc-300 hover:border-amber-500/40 dark:border-zinc-800 text-amber-800 dark:text-amber-300 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
+                    <MessageSquare className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                     <span>Ask Staff Assistant</span>
                   </button>
                 ) : (
@@ -387,7 +387,7 @@ export function QuickCheatSheetsModal({
                 <Link
                   href={`/modules/${currentSheet.fullGuideSlug}`}
                   onClick={onClose}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 active:scale-95 text-white text-xs font-semibold rounded-xl transition-all duration-150 shadow-md shadow-red-950/40 group"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 active:scale-95 text-white text-xs font-semibold rounded-xl transition-all duration-150 shadow-md shadow-red-950/30 dark:shadow-red-950/40 group"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Open Full Guide</span>

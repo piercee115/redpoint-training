@@ -56,29 +56,29 @@ export function ModuleAccessGuard({
         </div>
 
         <div className="max-w-md space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/80 border border-red-800 text-red-300 text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 dark:bg-red-950/80 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-bold uppercase tracking-wider">
             <Lock className="w-3 h-3" />
             <span>Access Restricted</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
             {categoryName} Station Restricted
           </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {isUserAuthenticated ? (
               <>
-                Your current account role (<span className="font-bold text-amber-400 uppercase">{userRole}</span>) does not have authorization to access training procedures in the <span className="font-semibold text-zinc-200">{categoryName}</span> module section.
+                Your current account role (<span className="font-bold text-amber-600 dark:text-amber-400 uppercase">{userRole}</span>) does not have authorization to access training procedures in the <span className="font-semibold text-zinc-800 dark:text-zinc-200">{categoryName}</span> module section.
               </>
             ) : (
               <>
-                Access to the <span className="font-semibold text-zinc-200">{categoryName}</span> module section requires an approved staff or manager account.
+                Access to the <span className="font-semibold text-zinc-800 dark:text-zinc-200">{categoryName}</span> module section requires an approved staff or manager account.
               </>
             )}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-400 max-w-md text-left space-y-2">
-          <div className="flex items-center gap-2 font-bold text-zinc-300">
-            <ShieldCheck className="w-4 h-4 text-amber-400" />
+        <div className="p-4 rounded-2xl bg-zinc-100 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 max-w-md text-left space-y-2 shadow-xs">
+          <div className="flex items-center gap-2 font-bold text-zinc-900 dark:text-zinc-300">
+            <ShieldCheck className="w-4 h-4 text-amber-500 dark:text-amber-400" />
             <span>Facility Security Clearance</span>
           </div>
           <p className="text-[11px] leading-relaxed">
@@ -89,7 +89,7 @@ export function ModuleAccessGuard({
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 text-zinc-200 hover:text-white text-xs font-bold rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Return to Accessible SOPs</span>
@@ -99,7 +99,7 @@ export function ModuleAccessGuard({
             <button
               type="button"
               onClick={() => openLoginModal("signin")}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-red-950/50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-red-950/30 dark:shadow-red-950/50 cursor-pointer"
             >
               <Key className="w-4 h-4" />
               <span>Sign In with Authorized Account</span>
@@ -107,7 +107,7 @@ export function ModuleAccessGuard({
           ) : (
             <Link
               href="/admin"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold rounded-xl transition"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold rounded-xl transition"
             >
               <UserCheck className="w-4 h-4" />
               <span>Check Role Status</span>
@@ -141,21 +141,21 @@ export function ModuleAccessGuard({
       </div>
 
       <div className="max-w-md space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/80 border border-red-800 text-red-300 text-xs font-bold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 dark:bg-red-950/80 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-bold uppercase tracking-wider">
           <Lock className="w-3 h-3" />
           <span>Access Restricted</span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-black text-zinc-900 dark:text-white tracking-tight">
           {categoryName} Station Restricted
         </h2>
-        <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-          Your current account role (<span className="font-bold text-amber-400 uppercase">{userRole}</span>) does not have authorization to access training procedures in the <span className="font-semibold text-zinc-200">{categoryName}</span> module section.
+        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          Your current account role (<span className="font-bold text-amber-600 dark:text-amber-400 uppercase">{userRole}</span>) does not have authorization to access training procedures in the <span className="font-semibold text-zinc-800 dark:text-zinc-200">{categoryName}</span> module section.
         </p>
       </div>
 
-      <div className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 text-xs text-zinc-400 max-w-md text-left space-y-2">
-        <div className="flex items-center gap-2 font-bold text-zinc-300">
-          <ShieldCheck className="w-4 h-4 text-amber-400" />
+      <div className="p-4 rounded-2xl bg-zinc-100 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 max-w-md text-left space-y-2 shadow-xs">
+        <div className="flex items-center gap-2 font-bold text-zinc-900 dark:text-zinc-300">
+          <ShieldCheck className="w-4 h-4 text-amber-500 dark:text-amber-400" />
           <span>Facility Security Clearance</span>
         </div>
         <p className="text-[11px] leading-relaxed">
@@ -166,7 +166,7 @@ export function ModuleAccessGuard({
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 text-zinc-200 hover:text-white text-xs font-bold rounded-xl transition cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-850 border border-zinc-200 dark:border-zinc-800 text-zinc-700 hover:text-zinc-900 dark:text-zinc-200 dark:hover:text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Return to Accessible SOPs</span>
@@ -176,7 +176,7 @@ export function ModuleAccessGuard({
           <button
             type="button"
             onClick={() => openLoginModal("signin")}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-red-950/50 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white text-xs font-bold rounded-xl transition shadow-lg shadow-red-950/30 dark:shadow-red-950/50 cursor-pointer"
           >
             <Key className="w-4 h-4" />
             <span>Sign In with Higher Role</span>
@@ -184,7 +184,7 @@ export function ModuleAccessGuard({
         ) : (
           <Link
             href="/admin"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold rounded-xl transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold rounded-xl transition"
           >
             <UserCheck className="w-4 h-4" />
             <span>Check Role Status</span>

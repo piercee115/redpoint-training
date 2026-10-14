@@ -112,7 +112,7 @@ export function DashboardShell({
   };
 
   return (
-    <div className="flex h-screen bg-black text-zinc-100 overflow-hidden font-sans">
+    <div className="flex h-screen bg-slate-50 dark:bg-black text-zinc-900 dark:text-zinc-100 overflow-hidden font-sans transition-colors duration-150">
       {/* Sidebar navigation */}
       <Sidebar
         groups={groups}
@@ -128,7 +128,7 @@ export function DashboardShell({
       {/* Backdrop for mobile sidebar */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/80 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/60 dark:bg-black/80 z-30 lg:hidden"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
@@ -141,7 +141,7 @@ export function DashboardShell({
           onOpenAI={() => handleOpenAIWithPrompt()}
           onToggleMobile={() => setIsMobileOpen((prev) => !prev)}
         />
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-black">
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50 dark:bg-black transition-colors duration-150">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>

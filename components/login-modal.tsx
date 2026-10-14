@@ -232,14 +232,14 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
       />
 
       {/* Modal Card */}
-      <div className="relative w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black z-10 animate-in zoom-in-95 fade-in duration-200 overflow-hidden">
+      <div className="relative w-full max-w-md bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-zinc-950/20 dark:shadow-black z-10 animate-in zoom-in-95 fade-in duration-200 overflow-hidden">
         {/* Ambient Top Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-gradient-to-b from-red-600/15 via-amber-500/10 to-transparent rounded-full blur-2xl pointer-events-none" />
 
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 text-zinc-400 hover:text-white rounded-xl hover:bg-zinc-900 transition cursor-pointer"
+          className="absolute top-5 right-5 p-2 text-zinc-400 hover:text-zinc-700 dark:hover:text-white rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-900 transition cursor-pointer"
           aria-label="Close modal"
         >
           <X className="w-4 h-4" />
@@ -247,17 +247,17 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
 
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-red-600 via-amber-600 to-amber-500 flex items-center justify-center shadow-lg shadow-red-950/60 mb-3 border border-white/10">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-red-600 via-amber-600 to-amber-500 flex items-center justify-center shadow-lg shadow-red-950/40 mb-3 border border-white/10">
             {mode === "forgot" ? (
               <KeyRound className="w-6 h-6 text-white" />
             ) : (
               <span className="font-extrabold text-xl tracking-tighter text-white">RP</span>
             )}
           </div>
-          <h2 className="text-xl font-extrabold text-zinc-100 tracking-tight">
+          <h2 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
             {mode === "forgot" ? "Reset Password" : "Staff Portal"}
           </h2>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             {mode === "signin"
               ? "Sign in to access AI Assistant and personal training progress"
               : mode === "signup"
@@ -270,7 +270,7 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
 
         {/* Tab switcher */}
         {mode !== "forgot" ? (
-          <div className="flex bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 mb-4">
+          <div className="flex bg-zinc-100 dark:bg-zinc-900/90 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 mb-4">
             <button
               type="button"
               onClick={() => {
@@ -279,8 +279,8 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
               }}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                 mode === "signin"
-                  ? "bg-zinc-800 text-zinc-100 shadow"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
               }`}
             >
               Sign In
@@ -293,8 +293,8 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
               }}
               className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                 mode === "signup"
-                  ? "bg-zinc-800 text-zinc-100 shadow"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
               }`}
             >
               Register Staff
@@ -310,7 +310,7 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
                 setSuccessMsg(null);
                 setForgotSubmitted(false);
               }}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200 transition cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Sign In</span>
@@ -320,16 +320,16 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
 
         {/* Invite Banner */}
         {mode === "signup" && inviteInfo?.valid && (
-          <div className="mb-4 p-3 bg-red-950/40 border border-red-800/60 rounded-xl text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 rounded-xl text-xs flex items-start gap-2.5 animate-in fade-in duration-150">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <div className="font-semibold text-zinc-100 flex items-center gap-1.5">
+              <div className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
                 <span>One-Time Invite Accepted</span>
-                <span className="px-1.5 py-0.5 text-[10px] uppercase font-bold rounded bg-red-500/20 text-red-300 border border-red-500/30">
+                <span className="px-1.5 py-0.5 text-[10px] uppercase font-bold rounded bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30">
                   {inviteInfo.assignedRole}
                 </span>
               </div>
-              <p className="text-zinc-400 text-[11px] mt-0.5">
+              <p className="text-zinc-600 dark:text-zinc-400 text-[11px] mt-0.5">
                 {inviteInfo.createdByName ? `Invited by ${inviteInfo.createdByName}. ` : ""}
                 Your account will be auto-approved immediately upon signup.
               </p>
@@ -339,15 +339,15 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
 
         {/* Alerts */}
         {errorMsg && (
-          <div className="mb-4 p-3 bg-red-950/50 border border-red-800/80 rounded-xl flex items-start gap-2.5 text-red-300 text-xs animate-in fade-in duration-150">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/80 rounded-xl flex items-start gap-2.5 text-red-700 dark:text-red-300 text-xs animate-in fade-in duration-150">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-4 p-3 bg-emerald-950/50 border border-emerald-800/80 rounded-xl flex items-start gap-2.5 text-emerald-300 text-xs animate-in fade-in duration-150">
-            <UserCheck className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
+          <div className="mb-4 p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 rounded-xl flex items-start gap-2.5 text-emerald-800 dark:text-emerald-300 text-xs animate-in fade-in duration-150">
+            <UserCheck className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -365,7 +365,7 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
         >
           {mode === "signup" && (
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+              <label className="block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                 Staff Full Name
               </label>
               <input
@@ -374,13 +374,13 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Alex Honnold"
-                className="w-full px-3.5 py-2 bg-black border border-zinc-800 text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-600"
+                className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-black border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+            <label className="block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
               Staff Email Address
             </label>
             <input
@@ -389,14 +389,14 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@redpointclimbing.com"
-              className="w-full px-3.5 py-2 bg-black border border-zinc-800 text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-600"
+              className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-black border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
             />
           </div>
 
           {mode !== "forgot" && (
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-semibold text-zinc-300">
+                <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                   Password
                 </label>
                 {mode === "signin" && (
@@ -408,7 +408,7 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
                       setSuccessMsg(null);
                       setForgotSubmitted(false);
                     }}
-                    className="text-[11px] text-red-400 hover:text-red-300 font-medium transition cursor-pointer"
+                    className="text-[11px] text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium transition cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -421,12 +421,12 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full px-3.5 py-2 bg-black border border-zinc-800 text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-600 pr-10"
+                  className="w-full px-3.5 py-2 bg-zinc-50 dark:bg-black border border-zinc-300 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs rounded-xl focus:outline-none focus:border-red-500 transition placeholder:text-zinc-400 dark:placeholder:text-zinc-600 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
@@ -442,7 +442,7 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
           <button
             type="submit"
             disabled={isLoading || (mode === "forgot" && forgotSubmitted)}
-            className="w-full mt-2 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-lg shadow-red-950/50 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full mt-2 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-lg shadow-red-950/30 dark:shadow-red-950/50 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -464,9 +464,9 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
         </form>
 
         {/* Manager Approval Notice */}
-        <div className="mt-5 pt-3.5 border-t border-zinc-850 text-center">
+        <div className="mt-5 pt-3.5 border-t border-zinc-200 dark:border-zinc-850 text-center">
           <div className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
-            <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <Lock className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
             <span>
               {mode === "signup"
                 ? "Registrations require manager approval before login."

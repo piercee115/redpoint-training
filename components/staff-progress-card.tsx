@@ -61,23 +61,23 @@ export function StaffProgressCard() {
   const { stats } = useTrainingProgress(accessibleCount, accessibleSlugs);
 
   return (
-    <div className="w-full max-w-xl mx-auto bg-zinc-900/60 hover:bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 shadow-lg shadow-black/30 transition-all text-left">
+    <div className="w-full max-w-xl mx-auto bg-white/90 dark:bg-zinc-900/60 hover:bg-white dark:hover:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm dark:shadow-lg dark:shadow-black/30 transition-all text-left">
       {user ? (
         /* Logged In State */
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
+          <div className="flex items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800/80 pb-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-bold text-zinc-200 uppercase shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-xs font-bold text-zinc-700 dark:text-zinc-200 uppercase shrink-0">
                 {userName?.charAt(0) || "U"}
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-zinc-100 truncate">{userName}</h3>
-                  <span className="px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-300 text-[10px] font-semibold uppercase tracking-wider">
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">{userName}</h3>
+                  <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] font-semibold uppercase tracking-wider">
                     {userRole === "admin" ? "Admin" : userRole === "manager" ? "Manager" : "Staff"}
                   </span>
                 </div>
-                <p className="text-[11px] text-zinc-400 truncate">{user.email}</p>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{user.email}</p>
               </div>
             </div>
 
@@ -88,20 +88,20 @@ export function StaffProgressCard() {
 
           {/* Progress bar and metrics */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-zinc-400">
-              <span className="flex items-center gap-1.5 text-zinc-300">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
+              <span className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                 <span>
-                  <strong className="text-zinc-100">{stats.completedCount}</strong> of {stats.availableCount} Procedures
+                  <strong className="text-zinc-900 dark:text-zinc-100">{stats.completedCount}</strong> of {stats.availableCount} Procedures
                 </span>
               </span>
-              <span className="text-zinc-200 font-semibold font-mono">
+              <span className="text-zinc-800 dark:text-zinc-200 font-semibold font-mono">
                 {stats.totalPercent}% Complete
               </span>
             </div>
 
             {/* Progress track */}
-            <div className="w-full h-2 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+            <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-950 rounded-full overflow-hidden border border-zinc-300 dark:border-zinc-800">
               <div
                 className="h-full bg-red-600 rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${stats.totalPercent}%` }}
@@ -119,10 +119,10 @@ export function StaffProgressCard() {
           </div>
 
           {isAdminOrManager && (
-            <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between gap-3 text-xs">
+            <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between gap-3 text-xs">
               <Link
                 href="/admin"
-                className="text-zinc-300 hover:text-white transition-colors font-medium flex items-center gap-1.5 text-xs group"
+                className="text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white transition-colors font-medium flex items-center gap-1.5 text-xs group"
               >
                 <span>Staff Monitor & Approvals</span>
                 <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 transition-transform duration-150" />
@@ -135,22 +135,22 @@ export function StaffProgressCard() {
         <div className="space-y-3.5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-zinc-850 border border-zinc-700 flex items-center justify-center text-zinc-300 shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-850 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-600 dark:text-zinc-300 shrink-0">
                 <BookOpen className="w-4 h-4" />
               </div>
               <div className="text-left">
-                <h3 className="text-sm font-bold text-zinc-100">
+                <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                   Staff Training & Onboarding
                 </h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
                   Sign in with your staff account to track completed training modules and quizzes.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="pt-2.5 border-t border-zinc-800/80 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+          <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
               <UserCheck className="w-3.5 h-3.5 text-zinc-400" />
               <span>Personalized training checklist</span>
             </div>
