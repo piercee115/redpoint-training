@@ -15,6 +15,7 @@ import {
   User,
   ArrowRight,
   LogIn,
+  Lock,
 } from "lucide-react";
 
 interface ModuleQuizProps {
@@ -91,6 +92,61 @@ export function ModuleQuiz({ slug, title, category, content, readTime }: ModuleQ
   const allAnswered = questions.length > 0 && questions.every((q) => selectedAnswers[q.id] !== undefined);
   const passed = isSubmitted && questions.length > 0 && (score === questions.length || score / questions.length >= 0.5);
 
+  if (!mounted) {
+    return (
+      <div
+        id="module-quiz"
+        className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-6 md:p-8 space-y-4 shadow-sm dark:shadow-xl dark:shadow-black/40 animate-pulse scroll-mt-20"
+      >
+        <div className="h-6 w-48 bg-zinc-200 dark:bg-zinc-800 rounded-md" />
+        <div className="h-4 w-72 bg-zinc-100 dark:bg-zinc-850 rounded-md" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div
+        id="module-quiz"
+        className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800/90 rounded-2xl p-6 md:p-10 space-y-6 shadow-sm dark:shadow-xl dark:shadow-black/40 relative overflow-hidden scroll-mt-20 text-center"
+      >
+        <div className="w-14 h-14 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 mx-auto shadow-xs">
+          <Lock className="w-7 h-7" />
+        </div>
+
+        <div className="space-y-2 max-w-md mx-auto">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-400 text-[11px] font-bold uppercase tracking-wider">
+            Staff Authentication Required
+          </div>
+          <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 tracking-tight">
+            SOP Knowledge Check Locked
+          </h3>
+          <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Please sign in to your staff account to complete this procedure&apos;s knowledge check and record verified training progress.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 max-w-sm mx-auto">
+          <button
+            type="button"
+            onClick={() => openLoginModal("signin")}
+            className="w-full sm:w-auto flex-1 px-5 py-2.5 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 active:scale-95 text-white text-xs font-bold rounded-xl shadow-md shadow-red-950/20 cursor-pointer flex items-center justify-center gap-2 transition-all duration-150"
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Sign In to Take Quiz</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openLoginModal("signup")}
+            className="w-full sm:w-auto px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-850 active:scale-95 text-zinc-700 dark:text-zinc-300 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-800 cursor-pointer transition-all duration-150"
+          >
+            <span>Register Account</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       id="module-quiz"
@@ -121,25 +177,14 @@ export function ModuleQuiz({ slug, title, category, content, readTime }: ModuleQ
         </div>
 
         {/* User profile connection badge */}
-        {mounted && user ? (
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs text-zinc-600 dark:text-zinc-400">
-            <div className="w-4 h-4 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center text-[8px] font-bold text-white uppercase">
-              {user.name?.charAt(0) || "U"}
-            </div>
-            <span className="truncate max-w-[120px] font-medium text-zinc-800 dark:text-zinc-300">
-              {user.name || user.email}
-            </span>
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl text-xs text-zinc-600 dark:text-zinc-400">
+          <div className="w-4 h-4 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 flex items-center justify-center text-[8px] font-bold text-white uppercase">
+            {user.name?.charAt(0) || "U"}
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => openLoginModal("signin")}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 border border-amber-200 dark:border-amber-500/30 rounded-xl text-amber-800 dark:text-amber-300 hover:text-amber-900 dark:hover:text-white text-xs font-bold transition cursor-pointer"
-          >
-            <LogIn className="w-3.5 h-3.5" />
-            <span>Sign in to save</span>
-          </button>
-        )}
+          <span className="truncate max-w-[140px] font-medium text-zinc-800 dark:text-zinc-300">
+            {user.name || user.email}
+          </span>
+        </div>
       </div>
 
       {/* Results banner if submitted */}
