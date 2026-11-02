@@ -141,11 +141,33 @@ export function ChatInterface({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isModal, isOpen, onClose]);
 
+  const [chatError, setChatError] = useState<string | null>(null);
+
   const chatOptions = useMemo(
     () => ({
       api: "/api/chat",
       body: {
         currentModule: activeModule,
+      },
+      onError: (err: Error) => {
+        console.error("AI Assistant error:", err);
+        let msg = err.message || "Failed to reach Redpoint Assistant. Please try again.";
+        try {
+          const parsed = JSON.parse(err.message);
+          if (parsed.error) msg = parsed.error;
+        } catch {}
+        setChatError(msg);
+      },
+      onResponse: (response: Response) => {
+        if (!response.ok) {
+          if (response.status === 401) {
+            setChatError("Staff session expired or sign-in required. Please log in again.");
+          } else if (response.status === 429) {
+            setChatError("Rate limit reached. Please wait a moment before sending another question.");
+          }
+        } else {
+          setChatError(null);
+        }
       },
     }),
     [activeModule]
@@ -155,11 +177,18 @@ export function ChatInterface({
     messages,
     input,
     handleInputChange,
-    handleSubmit,
+    handleSubmit: originalHandleSubmit,
     isLoading,
     append,
     setMessages,
+    error,
+    reload,
   } = useChat(chatOptions);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    setChatError(null);
+    originalHandleSubmit(e);
+  };
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -193,6 +222,7 @@ export function ChatInterface({
   if (!isOpen) return null;
 
   const handleSampleClick = (q: string) => {
+    setChatError(null);
     append({ role: "user", content: q });
   };
 
@@ -204,6 +234,7 @@ export function ChatInterface({
 
   const clearChat = () => {
     setMessages([]);
+    setChatError(null);
     initialSentRef.current = false;
     setGreeting(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
     shuffleSuggestions();
@@ -326,15 +357,15 @@ export function ChatInterface({
       {/* Messages Scroll Area or Staff Auth Gate */}
       {!mounted || !user ? (
         <div className="flex-1 flex flex-col justify-center items-center p-6 md:p-8 text-center max-w-md mx-auto space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 mx-auto shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400 mx-auto shadow-sm">
             <Lock className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-base font-bold text-zinc-100 tracking-tight">
+            <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
               Staff Sign In Required
             </h3>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               The Redpoint Assistant is available exclusively to gym staff members. Sign in with your staff account to ask questions and lookup procedures.
             </p>
           </div>
@@ -349,7 +380,7 @@ export function ChatInterface({
             </button>
           </div>
 
-          <p className="text-[10px] text-zinc-500">
+          <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
             Authorized staff only. New team members can register for manager approval.
           </p>
         </div>
@@ -551,6 +582,35 @@ export function ChatInterface({
               >
                 Start new chat
               </button>
+            </div>
+          )}
+
+          {/* Error Banner */}
+          {(chatError || error) && (
+            <div className="p-3 mx-4 my-2 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-2.5 text-xs text-red-600 dark:text-red-400 animate-in fade-in-0 duration-150">
+              <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+              <div className="flex-1 space-y-1">
+                <p className="font-medium">
+                  {chatError || error?.message || "Assistant communication error"}
+                </p>
+                {chatError?.toLowerCase().includes("sign-in") || chatError?.toLowerCase().includes("session") ? (
+                  <button
+                    type="button"
+                    onClick={() => openLoginModal("signin")}
+                    className="text-[11px] font-semibold text-red-600 dark:text-red-300 underline hover:text-red-700 dark:hover:text-white cursor-pointer"
+                  >
+                    Sign In Again
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => reload()}
+                    className="text-[11px] font-semibold text-red-600 dark:text-red-300 underline hover:text-red-700 dark:hover:text-white cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                )}
+              </div>
             </div>
           )}
 

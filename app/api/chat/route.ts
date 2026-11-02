@@ -152,7 +152,12 @@ async function getVertexAccessToken(): Promise<string | null> {
           scopes: ["https://www.googleapis.com/auth/cloud-platform"],
         });
       } else {
+        const keyFilePath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+        const resolvedKeyFile = keyFilePath
+          ? (path.isAbsolute(keyFilePath) ? keyFilePath : path.join(process.cwd(), keyFilePath))
+          : undefined;
         cachedGoogleAuth = new GoogleAuth({
+          keyFile: resolvedKeyFile && fs.existsSync(resolvedKeyFile) ? resolvedKeyFile : undefined,
           scopes: ["https://www.googleapis.com/auth/cloud-platform"],
         });
       }
@@ -480,6 +485,9 @@ ${contextNotice}`;
               headers: {
                 "Content-Type": "text/plain; charset=utf-8",
                 "X-Vercel-AI-Data-Stream": "v1",
+                "Cache-Control": "no-cache, no-transform",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
               },
             });
           }
@@ -492,10 +500,16 @@ ${contextNotice}`;
     }
 
     // 2. Second priority: Direct Gemini AI Studio API key (if within daily ceiling)
-    const geminiApiKey =
+    const rawGeminiApiKey =
       process.env.GEMINI_API_KEY ||
       process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
       process.env.GOOGLE_API_KEY;
+
+    // Only attempt AI Studio fallback if key matches standard Google API key format (AIzaSy...)
+    const geminiApiKey =
+      rawGeminiApiKey && rawGeminiApiKey.startsWith("AIzaSy")
+        ? rawGeminiApiKey
+        : null;
 
     if (dailyCapCheck.allowed && geminiApiKey) {
       for (const model of GEMINI_STUDIO_MODELS) {
@@ -512,6 +526,9 @@ ${contextNotice}`;
               headers: {
                 "Content-Type": "text/plain; charset=utf-8",
                 "X-Vercel-AI-Data-Stream": "v1",
+                "Cache-Control": "no-cache, no-transform",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
               },
             });
           }
@@ -549,6 +566,9 @@ ${contextNotice}`;
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
         "X-Vercel-AI-Data-Stream": "v1",
+        "Cache-Control": "no-cache, no-transform",
+        "Connection": "keep-alive",
+        "X-Accel-Buffering": "no",
       },
     });
   } catch (err: unknown) {

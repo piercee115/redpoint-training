@@ -72,6 +72,7 @@ function isOriginAllowed(originStr: string): boolean {
 
 export const auth = betterAuth({
   database: db,
+  baseURL: process.env.BETTER_AUTH_URL || "https://redpoint.bowieslab.xyz",
   secret:
     process.env.BETTER_AUTH_SECRET ||
     "dev-only-better-auth-secret-32chars",
