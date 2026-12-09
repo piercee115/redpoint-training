@@ -166,9 +166,14 @@ export function LoginModal({ isOpen, onClose, initialMode = "signin", inviteToke
       if (result.error) {
         setErrorMsg(result.error.message || "Registration failed. Must be an authorized staff email.");
       } else {
+        const cleanEmail = email.trim().toLowerCase();
+        const extraAdmins = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
         const isAdminEmail =
-          email.trim().toLowerCase() === "admin@redpointclimbing.com" ||
-          email.trim().toLowerCase() === "admin@redpointclimbing.com";
+          cleanEmail === "admin@redpointclimbing.com" ||
+          extraAdmins.includes(cleanEmail);
 
         if (isAdminEmail || inviteToken) {
           setSuccessMsg("Account registered and approved! Logging you in...");

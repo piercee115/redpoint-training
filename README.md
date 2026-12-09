@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Redpoint Training Hub
 
-## Getting Started
+Interactive staff onboarding, SOP knowledge base, and AI training assistant built for climbing gym operations.
 
-First, run the development server:
+**Live instance:** [redpoint.bowieslab.xyz](https://redpoint.bowieslab.xyz)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Operational Knowledge Base:** Structured training modules covering Front Desk, Contracts, Calendar, Products, Tickets, and Customers.
+- **Role-Based Authentication & Onboarding:** Powered by Better-Auth and SQLite (`better-sqlite3`), with invite tokens, approved staff email whitelisting, and password reset support.
+- **Knowledge Checks & Certifications:** Module-level scenario quizzes and staff progress tracking.
+- **AI SOP Copilot:** Context-aware assistant powered by Google Gemini (`@ai-sdk/google` & Vercel AI SDK) grounded in the gym's SOP documentation.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4
+- **Auth & Storage:** Better-Auth, SQLite (`better-sqlite3`)
+- **AI & Email:** `@ai-sdk/google`, Resend
 
-## Learn More
+## Local Setup
 
-To learn more about Next.js, take a look at the following resources:
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Configure environment variables:
+   ```bash
+   cp .env.example .env
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Seed initial staff accounts (optional):
+   ```bash
+   SEED_DEFAULT_PASSWORD="your-password" npx tsx scripts/seed-users.ts
+   ```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```

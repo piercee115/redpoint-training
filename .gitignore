@@ -58,6 +58,10 @@ next-env.d.ts
 gcp-key.json
 service-account*.json
 
+# local data backups
+data_backup_*/
+backups/
+
 # backups
 backups/
 backup*/

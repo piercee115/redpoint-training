@@ -158,9 +158,14 @@ function LoginForm() {
       if (result.error) {
         setErrorMsg(result.error.message || "Registration failed. Verify whitelist status.");
       } else {
+        const cleanEmail = email.trim().toLowerCase();
+        const extraAdmins = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "")
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
         const isAdminEmail =
-          email.trim().toLowerCase() === "admin@redpointclimbing.com" ||
-          email.trim().toLowerCase() === "admin@redpointclimbing.com";
+          cleanEmail === "admin@redpointclimbing.com" ||
+          extraAdmins.includes(cleanEmail);
 
         if (isAdminEmail || inviteParam) {
           setSuccessMsg("Account registered and approved! Logging you in...");

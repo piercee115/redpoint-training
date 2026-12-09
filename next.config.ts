@@ -4,16 +4,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "redpoint.bowieslab.xyz",
     "*.bowieslab.xyz",
-    "10.0.0.157",
-    "10.0.0.157:3005",
-    "10.0.0.157:8080",
-    "10.0.0.157:3028",
-    "10.0.0.157:3027",
-    "100.120.201.11",
-    "100.120.201.11:3005",
-    "100.120.201.11:8080",
-    "100.120.201.11:3028",
-    "100.120.201.11:3027",
+    ...(process.env.ALLOWED_DEV_ORIGINS
+      ? process.env.ALLOWED_DEV_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)
+      : []),
     "localhost",
     "localhost:3000",
     "localhost:3005",

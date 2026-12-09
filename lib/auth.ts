@@ -15,9 +15,19 @@ const DEFAULT_APPROVED_EMAILS = [
   "manager@redpointclimbing.com",
   "admin@redpointclimbing.com",
   "trainer@redpointclimbing.com",
-  "admin@redpointclimbing.com",
   "user@example.com",
 ];
+
+function isAdminEmailAddress(email: string | undefined): boolean {
+  if (!email) return false;
+  const clean = email.toLowerCase().trim();
+  if (clean === "admin@redpointclimbing.com") return true;
+  const extra = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return extra.includes(clean);
+}
 
 export function getApprovedEmails(): string[] {
   const envEmails = process.env.APPROVED_STAFF_EMAILS;
@@ -220,8 +230,7 @@ export const auth = betterAuth({
         }
 
         const email = ctx.body?.email?.toLowerCase()?.trim();
-        const isAdminEmail =
-          email === "admin@redpointclimbing.com" || email === "admin@redpointclimbing.com";
+        const isAdminEmail = isAdminEmailAddress(email);
 
         const rawToken =
           ctx.headers?.get?.("x-invite-token") ||
@@ -292,8 +301,7 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/sign-up/email") {
         const email = ctx.body?.email?.toLowerCase()?.trim();
-        const isAdmin =
-          email === "admin@redpointclimbing.com" || email === "admin@redpointclimbing.com";
+        const isAdmin = isAdminEmailAddress(email);
 
         const rawToken =
           ctx.headers?.get?.("x-invite-token") ||

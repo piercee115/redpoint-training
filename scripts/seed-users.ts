@@ -1,23 +1,29 @@
 import { auth } from "../lib/auth";
 
 async function seed() {
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD;
+  if (!defaultPassword) {
+    throw new Error("SEED_DEFAULT_PASSWORD environment variable is required.");
+  }
+
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@redpointclimbing.com";
   console.log("Seeding default Redpoint staff users...");
 
   const defaultUsers = [
     {
       email: "staff@redpointclimbing.com",
-      password: "CHANGE_ME",
+      password: defaultPassword,
       name: "Front Desk Staff",
     },
     {
       email: "manager@redpointclimbing.com",
-      password: "CHANGE_ME",
+      password: defaultPassword,
       name: "Operations Manager",
     },
     {
-      email: "admin@redpointclimbing.com",
-      password: "CHANGE_ME",
-      name: "Pierce",
+      email: adminEmail,
+      password: defaultPassword,
+      name: "Administrator",
     },
   ];
 
@@ -30,7 +36,7 @@ async function seed() {
           name: user.name,
         },
       });
-      console.log(`Created user: ${user.email} (password: ${user.password})`);
+      console.log(`Created user: ${user.email}`);
     } catch (err: unknown) {
       const errorMsg = (err as Error)?.message || "";
       if (errorMsg.includes("already exists")) {
@@ -44,4 +50,7 @@ async function seed() {
   console.log("Default users seeded successfully.");
 }
 
-seed().catch(console.error);
+seed().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
