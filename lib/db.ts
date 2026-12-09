@@ -116,11 +116,21 @@ export function initDatabase() {
     `).run();
 
     // 6. Ensure default admin and pierce accounts are approved admins
+    const adminEmails = Array.from(
+      new Set([
+        "admin@redpointclimbing.com",
+        ...(process.env.ADMIN_EMAILS || "")
+          .split(",")
+          .map((e) => e.trim().toLowerCase())
+          .filter(Boolean),
+      ])
+    );
+    const placeholders = adminEmails.map(() => "?").join(", ");
     db.prepare(`
-      UPDATE user 
-      SET role = 'admin', status = 'approved' 
-      WHERE email IN ('admin@redpointclimbing.com', 'admin@redpointclimbing.com')
-    `).run();
+      UPDATE user
+      SET role = 'admin', status = 'approved'
+      WHERE email IN (${placeholders})
+    `).run(...adminEmails);
 
     // 6. Ensure any existing staff/manager accounts are approved
     db.prepare(`
@@ -154,7 +164,7 @@ export function initDatabase() {
           actorRole: "system",
           action: "create_user",
           targetId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          targetName: "Pierce",
+          targetName: "Admin",
           targetEmail: "admin@redpointclimbing.com",
           details: "Superadmin account initialized with full permissions (admin)",
           createdAt: "2026-08-09T19:04:19.938Z",
@@ -162,7 +172,7 @@ export function initDatabase() {
         {
           id: "hist_log_003_reg_enabled",
           actorId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          actorName: "Pierce",
+          actorName: "Admin",
           actorEmail: "admin@redpointclimbing.com",
           actorRole: "admin",
           action: "toggle_registration",
@@ -188,7 +198,7 @@ export function initDatabase() {
         {
           id: "hist_log_005_dakota_appr",
           actorId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          actorName: "Pierce",
+          actorName: "Admin",
           actorEmail: "admin@redpointclimbing.com",
           actorRole: "admin",
           action: "approve_user",
@@ -201,7 +211,7 @@ export function initDatabase() {
         {
           id: "hist_log_006_dakota_mgr",
           actorId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          actorName: "Pierce",
+          actorName: "Admin",
           actorEmail: "admin@redpointclimbing.com",
           actorRole: "admin",
           action: "update_role",
@@ -214,7 +224,7 @@ export function initDatabase() {
         {
           id: "hist_log_007_staff_appr",
           actorId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          actorName: "Pierce",
+          actorName: "Admin",
           actorEmail: "admin@redpointclimbing.com",
           actorRole: "admin",
           action: "approve_user",
@@ -227,7 +237,7 @@ export function initDatabase() {
         {
           id: "hist_log_008_chet_created",
           actorId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          actorName: "Pierce",
+          actorName: "Admin",
           actorEmail: "admin@redpointclimbing.com",
           actorRole: "admin",
           action: "create_user",
@@ -240,7 +250,7 @@ export function initDatabase() {
         {
           id: "hist_log_009_chet_mgr",
           actorId: "LVkqe184RCKORz9v9fIx189x9Th2CCrv",
-          actorName: "Pierce",
+          actorName: "Admin",
           actorEmail: "admin@redpointclimbing.com",
           actorRole: "admin",
           action: "update_role",

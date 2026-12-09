@@ -85,7 +85,9 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "https://redpoint.bowieslab.xyz",
   secret:
     process.env.BETTER_AUTH_SECRET ||
-    "dev-only-better-auth-secret-32chars",
+    (process.env.NODE_ENV === "production"
+      ? ""
+      : "dev-only-better-auth-secret-32chars"),
   trustedOrigins: async (request: Request | undefined) => {
     const origin = request?.headers?.get("origin");
     const host =
@@ -109,13 +111,9 @@ export const auth = betterAuth({
       "http://127.0.0.1:3005",
       "http://127.0.0.1:3027",
       "http://127.0.0.1:3028",
-      "http://127.0.0.1:3027",
-      "http://127.0.0.1:3005",
-      "http://127.0.0.1:3028",
-      "http://127.0.0.1:8080",
-      "http://127.0.0.1:3005",
-      "http://127.0.0.1:3027",
-      "http://127.0.0.1:3028",
+      ...(process.env.TRUSTED_ORIGINS
+        ? process.env.TRUSTED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)
+        : []),
       "http://0.0.0.0:3005",
       "http://0.0.0.0:3027",
       "http://0.0.0.0:3028",
@@ -158,7 +156,7 @@ export const auth = betterAuth({
         request?.headers?.get?.("host");
       const proto =
         request?.headers?.get?.("x-forwarded-proto") ||
-        (host?.includes("localhost") || host?.includes("127.0.0.1") || host?.includes("127.0.0.1") ? "http" : "https");
+        (host?.includes("localhost") || host?.includes("127.0.0.1") ? "http" : "https");
 
       const origin =
         headerOrigin ||
